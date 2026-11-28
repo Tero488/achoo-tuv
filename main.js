@@ -99,7 +99,10 @@ const OPC_PHOTOS = [
   srcOf('ea1846fec5de6ac97911ebebf99d9a5e'),
   srcOf('c169c50bc06d8908f6a6b985cc870ef4'),
 ];
-const IDENT_SETS = [[], SHOP_PHOTOS, AI_PHOTOS, HALL_PHOTOS];
+const AVATAR = `${BASE}avatar-anime.png`;
+// Unsplash License: https://unsplash.com/license — photo-1604328698692-f76ea9498e76
+const COWORK = `${BASE}assets/photos/cowork.jpg`;
+const IDENT_SETS = [[AVATAR], [], AI_PHOTOS, HALL_PHOTOS];
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function fract(n) { return n - Math.floor(n); }
@@ -466,8 +469,7 @@ function shiftX(pose, dx) {
 
 function pagePose(i, time, since) {
   if (page <= 0) return heroPose(i, COMM_N, time, 0.2);
-  if (page === 1) return hidden((i % 2 ? 1 : -1) * 980, (i - 20) * 24);
-  if (page === 2) return shiftX(gridPose(i, time, ID_LOOK[1], 16, 4), window.innerWidth * 0.2);
+  if (page === 1 || page === 2) return hidden((i % 2 ? 1 : -1) * 980, (i - 20) * 24);
   if (page === 3) return orbitPose(i, time);
   if (page === 4) return hidden((i % 2 ? 1 : -1) * 1100, -200);
   if (page === 5) return beatPose(i, time);
@@ -582,6 +584,7 @@ function buildMenu() {
 
 function paintMenu() {
   document.querySelectorAll('#menu li').forEach((li, i) => {
+    li.classList.toggle('active', i === active);
     const btn = li.querySelector('button');
     btn.textContent = i === active ? `→ ${btn.dataset.label}` : btn.dataset.label;
   });
@@ -628,26 +631,40 @@ function buildFallback() {
   const identRoot = document.getElementById('ident-fallback');
   [
     ['应届毕业大学生', '2026 年毕业于湖南涉外经济学院，环境 / 园林景观设计专业。'],
-    ['创业者', '22 岁，在长沙创业，运营阅方咖啡（茶咖店）。'],
+    ['创业者', '23 岁，在长沙创业，运营阅方咖啡。'],
     ['AI 深度使用者', 'AI 电影级网页交互设计、AI Agent / Vibe Coding 玩家、飞书多维表格重度用户。日常工作伙伴主要是一群 AI 队友。'],
     ['人才会客厅主理人', '长沙人才会客厅（湖南国际商务中心），阅方运营团队运营主理人。'],
   ].forEach(([title, text], i) => {
     const block = document.createElement('section');
     block.className = 'ident-block';
     block.innerHTML = `<h2>${title}</h2><p>${text}</p>`;
-    const row = document.createElement('div');
-    row.className = 'fallback-grid';
-    IDENT_SETS[i].slice(0, 4).forEach((src) => {
+    if (i === 0) {
       const img = document.createElement('img');
-      img.src = src;
+      img.src = AVATAR;
       img.alt = title;
-      row.append(img);
-    });
-    block.append(row);
+      img.className = 'fallback-portrait';
+      block.append(img);
+    } else if (i === 1) {
+      block.append(document.querySelector('.side-poster').cloneNode(true));
+    } else {
+      const row = document.createElement('div');
+      row.className = 'fallback-grid';
+      IDENT_SETS[i].slice(0, 4).forEach((src) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = title;
+        row.append(img);
+      });
+      block.append(row);
+    }
     identRoot.append(block);
   });
   document.getElementById('opc-fallback').innerHTML = '<h2>2027 OPC 创新社区</h2><p>基于人才会客厅，和阅见社群结合。不只是工作，也把吃喝玩乐带进去。现在先把社群做起来，社区明年落地。</p>';
   document.getElementById('close-fallback').innerHTML = '<h2>一起玩点真的</h2><p>见天地、见众生、见自己</p><p><a href="mailto:tan490050@gmail.com">tan490050@gmail.com</a></p>';
+  if (lite) {
+    const opc = document.getElementById('opc');
+    opc.style.backgroundImage = `linear-gradient(180deg, rgba(17,17,17,.28), rgba(17,17,17,.78)), url("${COWORK}")`;
+  }
 }
 
 function splitLines() {
@@ -758,9 +775,8 @@ function showPage(index) {
   const backdrop = document.getElementById('backdrop');
   backdrop.className = backs[page];
   const hallShot = `${BASE}assets/photos/179dc240d900c83a37d30bab82ce397d.webp`;
-  const opcShot = `${BASE}assets/photos/ee0e896cf3dbfde0e1403a121008016b.webp`;
   if (page === 4) backdrop.style.backgroundImage = `linear-gradient(90deg, rgba(17,17,17,.84), rgba(17,17,17,.28) 68%), url("${hallShot}")`;
-  else if (page === 12) backdrop.style.backgroundImage = `linear-gradient(180deg, rgba(17,17,17,.18), rgba(17,17,17,.78)), url("${opcShot}")`;
+  else if (page === 12) backdrop.style.backgroundImage = `linear-gradient(180deg, rgba(17,17,17,.62), rgba(17,17,17,0) 22%), linear-gradient(100deg, rgba(17,17,17,.84) 0%, rgba(17,17,17,.5) 34%, rgba(17,17,17,.16) 68%), url("${COWORK}")`;
   else backdrop.style.backgroundImage = '';
   document.body.classList.toggle('dark', page === 4 || (page >= 6 && page <= 12));
   if (page >= 1 && page <= 4) {

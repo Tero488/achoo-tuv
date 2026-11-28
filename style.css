@@ -482,7 +482,17 @@ body.lite .ident-sticky { position: relative; height: auto; display: block; over
 body.lite .ident-copy { display: none; }
 body.lite .ident-fallback { display: block; padding: 8vh 6vw 12vh; }
 body.lite .opc-fallback, body.lite .close-fallback { display: none; }
-body.lite #opc { display: block; min-height: 0; padding: 10vh 6vw 6vh; }
+body.lite #opc {
+  display: block;
+  min-height: 78vh;
+  padding: 12vh 6vw 8vh;
+  color: #fff;
+  background-size: cover;
+  background-position: center;
+}
+body.lite #opc .opc-copy h2,
+body.lite #opc .opc-copy p { color: #fff; }
+body.lite #opc .pill-link { background: #fff; color: #111; }
 body.lite #close { display: block; min-height: 0; padding: 8vh 6vw 10vh; }
 body.lite .close-center, body.lite .close-foot { position: relative; bottom: auto; z-index: 1; }
 body.lite .close-foot { margin: 28px 0 8px; justify-content: flex-start; }
@@ -556,6 +566,84 @@ body:not(.lite) .opc-copy {
 body:not(.lite) .opc-copy h2 { font-size: 6.4vw; color: #fff; }
 body:not(.lite) .opc-copy p { color: #fff; max-width: 360px; }
 body:not(.lite) .opc-copy .pill-link { background: #fff; color: #111; }
+.side-portrait,
+.side-poster { display: none; }
+.side-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.side-poster {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  background: #f4f5f5;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+}
+.side-poster .cup { width: 58%; height: auto; }
+.side-poster p.poster-cn,
+body.lite .ident-block .side-poster p.poster-cn {
+  margin: 28px 0 0;
+  max-width: none;
+  color: #111;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.side-poster p.poster-en,
+body.lite .ident-block .side-poster p.poster-en {
+  margin: 12px 0 0;
+  max-width: none;
+  color: #111;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  line-height: 1;
+}
+body:not(.lite) #identities.lay-left .side-portrait,
+body:not(.lite) #identities.lay-right .side-poster {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  animation: side-drift 7.5s ease-in-out infinite;
+}
+body:not(.lite) #identities.lay-left .side-portrait {
+  display: block;
+  left: 6.5vw;
+  width: min(500px, 36vw);
+  padding: 14px;
+  background: #f4f5f5;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+}
+body:not(.lite) #identities.lay-right .side-poster {
+  display: flex;
+  right: 6vw;
+  width: min(400px, 30vw);
+}
+body.lite .fallback-portrait {
+  display: block;
+  width: min(100%, 480px);
+  margin-top: 18px;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+}
+body.lite .ident-fallback .side-poster {
+  display: flex;
+  position: relative;
+  width: min(100%, 280px);
+  margin-top: 18px;
+  animation: none;
+}
+@keyframes side-drift {
+  0%, 100% { transform: translateY(-50%) rotate(-0.8deg); }
+  50% { transform: translateY(calc(-50% - 12px)) rotate(0.8deg); }
+}
+
 body:not(.lite) .menu-col,
 body:not(.lite) .ident-copy,
 body:not(.lite) .beat-copy,
