@@ -8,7 +8,7 @@ const EVENTS = [
   { name: '非正式客厅音乐会', note: '客厅里的音乐会', layout: 'rings', video: true },
   { name: '紫定不凡', note: 'MBTI 紫人局', layout: 'rolls' },
   { name: '三口入定', note: '品茶局', layout: 'fields' },
-  { name: '今晚必须拼完', note: '桌游', layout: 'reveals' },
+  { name: '天黑请闭眼', note: '桌游', layout: 'reveals' },
   { name: '一些瞬间', note: '大合影', layout: 'trails' },
 ];
 
@@ -32,6 +32,13 @@ const PHOTOS = [
   'c169c50bc06d8908f6a6b985cc870ef4',
   '089c55f21e75469362b341e7379e0667',
 ];
+
+// 再加一场时，在 EVENTS 末尾追加 { name, note, layout, photos }。layout 用已有名字；photos 不写就用同名的 EVENT_PHOTOS。先不要放占位项。
+const EVENT_START = 6;
+const opcPage = () => EVENT_START + EVENTS.length;
+const closePage = () => opcPage() + 1;
+const lastPage = () => closePage();
+const isEventPage = (index) => index >= EVENT_START && index < opcPage();
 
 const lite = window.matchMedia('(max-width: 900px), (prefers-reduced-motion: reduce)').matches
   || new URLSearchParams(location.search).has('lite');
@@ -273,9 +280,9 @@ function layoutPose(name, i, n, time) {
     return {
       x: arc * box.w * 0.86,
       y: arc * arc * 560 - 90,
-      z: 100 - Math.abs(arc) * 40,
+      z: 30 + (0.5 - Math.abs(arc)) * 90,
       rx: 0,
-      ry: arc * 14,
+      ry: 0,
       rz: arc * -26,
       w: 158,
       h: 214,
@@ -356,25 +363,29 @@ function layoutPose(name, i, n, time) {
   }
   if (name === 'reveals') {
     if (i > 2) return hidden(900, 0);
+    const cardH = Math.round(Math.min(window.innerHeight * 0.62, 620));
+    const cardW = Math.round(cardH * 0.76);
+    const local = (time % 2.4) / 2.4;
+    const u = local > 0.42 ? Math.min(1, (local - 0.42) / 0.38) : 0;
+    const ease = u * u * (3 - 2 * u);
     if (i === 0) {
       return {
         x: 24, y: 8, z: 30, rx: 0, ry: 0, rz: 0,
-        w: 520, h: 680, blur: 0, radius: 16, opacity: 1, ghost: 0,
+        w: cardW, h: cardH, blur: 0, radius: 16, opacity: 1, ghost: 0,
       };
     }
-    const local = (time % 2.2) / 2.2;
     const cover = i === 1;
-    const lift = cover && local > 0.45 ? ((local - 0.45) / 0.55) * 760 : 0;
     return {
-      x: 16 - (i - 1) * 18,
-      y: i === 2 ? 18 : -lift,
-      z: cover ? 80 : 55,
+      x: 16 - (i - 1) * 14,
+      y: cover ? 8 - ease * 180 : 20,
+      z: cover ? 80 : 50,
       rx: 0, ry: 0, rz: 0,
-      w: 520, h: 680, blur: 0, radius: 16,
-      opacity: cover && local > 0.45 ? 1 - (local - 0.45) * 0.3 : 1,
+      w: cardW, h: cardH, blur: 0, radius: 16,
+      opacity: cover ? Math.max(0, 1 - ease * 1.8) : 1,
       ghost: 0,
     };
   }
+  if (name === 'trails') {
   if (i >= 12) return hidden(box.w, (rand(i, 4) - 0.5) * box.h);
   const t = fract(i / 12 + time * 0.045);
   const x = (-0.42 + t * 1.05) * box.w;
@@ -387,6 +398,31 @@ function layoutPose(name, i, n, time) {
     h: 132 + near * 188,
     blur: t > 0.86 ? 3 : 0,
     radius: 8,
+    opacity: 1,
+    ghost: 0,
+  };
+  }
+  return sparePose(i);
+}
+
+function sparePose(i) {
+  const count = 6;
+  if (i >= count) return hidden((i % 2 ? 1 : -1) * window.innerWidth * 0.7, ((i % 5) - 2) * 40);
+  const col = i % 3;
+  const row = Math.floor(i / 3);
+  const cardH = Math.round(Math.min(window.innerHeight * 0.28, 260));
+  const cardW = Math.round(cardH * 0.75);
+  return {
+    x: (col - 1) * (cardW + 18) + window.innerWidth * 0.03,
+    y: (row - 0.5) * (cardH + 18),
+    z: 24 - row * 8,
+    rx: 0,
+    ry: 0,
+    rz: 0,
+    w: cardW,
+    h: cardH,
+    blur: 0,
+    radius: 14,
     opacity: 1,
     ghost: 0,
   };
@@ -485,20 +521,23 @@ function pagePose(i, time, since) {
   if (page === 3) return orbitPose(i, time);
   if (page === 4) return hidden((i % 2 ? 1 : -1) * 1100, -200);
   if (page === 5) return beatPose(i, time);
-  if (page >= 6 && page <= 11) {
+  if (isEventPage(page)) {
     const delay = i * 0.012;
     const name = since < delay ? EVENTS[prev].layout : EVENTS[active].layout;
     return shiftX(layoutPose(name, i, COMM_N, time), window.innerWidth * 0.22);
   }
-  if (page === 12) return hidden(0, 720);
+  if (page === opcPage()) return hidden(0, 720);
   return closePose(i, time);
 }
 
 function pagePhotos(index) {
-  if (index <= 0 || index === 5 || index === 13) return OPC_PHOTOS;
+  if (index <= 0 || index === 5 || index === closePage()) return OPC_PHOTOS;
   if (index === 2) return SHOP_PHOTOS;
   if (index === 3) return AI_PHOTOS;
-  if (index >= 6 && index <= 11) return EVENT_PHOTOS[EVENTS[index - 6].layout];
+  if (isEventPage(index)) {
+    const event = EVENTS[index - EVENT_START];
+    return event.photos || EVENT_PHOTOS[event.layout] || [];
+  }
   return [];
 }
 
@@ -535,7 +574,7 @@ function frame(now) {
     const since = (now - switchedAt) / 1000;
     flyCards.forEach((card, i) => {
       const pose = pagePose(i, time, since);
-      if (page >= 6 && page <= 11 && EVENTS[active].layout === 'rolls' && Math.abs(pose.y - card.springs.y.x) > 240) {
+      if (isEventPage(page) && EVENTS[active].layout === 'rolls' && Math.abs(pose.y - card.springs.y.x) > 240) {
         card.springs.y.set(pose.y);
       }
       aim(card, pose);
@@ -585,7 +624,7 @@ function buildMenu() {
     btn.type = 'button';
     btn.dataset.label = event.name;
     btn.textContent = event.name;
-    const go = () => showPage(6 + i);
+    const go = () => showPage(EVENT_START + i);
     btn.addEventListener('mouseenter', go);
     btn.addEventListener('focus', go);
     btn.addEventListener('click', go);
@@ -673,7 +712,7 @@ function buildFallback() {
     }
     identRoot.append(block);
   });
-  document.getElementById('opc-fallback').innerHTML = '<h2>阅见OPC社区</h2><p>基于人才会客厅，和阅见社群结合。不只是工作，也把吃喝玩乐带进去。现在先把社群做起来，社区明年落地。</p>';
+  document.getElementById('opc-fallback').innerHTML = '<h2>2027<br>阅见OPC社区</h2><p>基于人才会客厅，和阅见社群结合。不只是工作，也把吃喝玩乐带进去。现在先把社群做起来，社区明年落地。</p>';
   document.getElementById('close-fallback').innerHTML = '<h2>一起玩点真的</h2><p>见天地、见众生、见自己</p><p><a href="mailto:tan490050@gmail.com">tan490050@gmail.com</a></p>';
   if (lite) {
     const opc = document.getElementById('opc');
@@ -761,46 +800,54 @@ function pageFromScroll() {
   const close = document.getElementById('close');
   if (y < ident.offsetTop) return 0;
   if (y < comm.offsetTop) return 1 + identityIndex();
-  if (y < opc.offsetTop) return 5 + active;
-  if (y < close.offsetTop) return 11;
-  return 12;
+  if (y < opc.offsetTop) return EVENT_START + active;
+  if (y < close.offsetTop) return opcPage();
+  return closePage();
+}
+
+function sectionIdFor(index) {
+  if (index <= 0) return 'hero';
+  if (index >= 1 && index <= 4) return 'identities';
+  if (index === 5) return 'beat';
+  if (isEventPage(index)) return 'community';
+  if (index === opcPage()) return 'opc';
+  return 'close';
+}
+
+function backdropName(index) {
+  if (index === 4) return 'photo-hall';
+  if (index === opcPage()) return 'photo-opc';
+  if (isEventPage(index)) return 'dark';
+  return 'light';
 }
 
 function showPage(index) {
   if (lite) {
-    const ids = ['hero', 'identities', 'identities', 'identities', 'identities', 'beat', 'community', 'community', 'community', 'community', 'community', 'community', 'opc', 'close'];
-    document.getElementById(ids[clamp(index, 0, 13)])?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(sectionIdFor(clamp(index, 0, lastPage())))?.scrollIntoView({ behavior: 'smooth' });
     return;
   }
-  const next = clamp(index, 0, 13);
+  const next = clamp(index, 0, lastPage());
   if (next === page) return;
   page = next;
   document.querySelectorAll('main > section').forEach((section) => section.classList.remove('on'));
   const ident = document.getElementById('identities');
   ident.classList.remove('lay-left', 'lay-right', 'lay-orbit', 'lay-bleed');
-  let sectionId = 'hero';
-  if (page >= 1 && page <= 4) sectionId = 'identities';
-  else if (page === 5) sectionId = 'beat';
-  else if (page >= 6 && page <= 11) sectionId = 'community';
-  else if (page === 12) sectionId = 'opc';
-  else if (page === 13) sectionId = 'close';
-  document.getElementById(sectionId).classList.add('on');
-  const backs = ['light', 'light', 'light', 'light', 'photo-hall', 'light', 'dark', 'dark', 'dark', 'dark', 'dark', 'dark', 'photo-opc', 'light'];
+  document.getElementById(sectionIdFor(page)).classList.add('on');
   const backdrop = document.getElementById('backdrop');
-  backdrop.className = backs[page];
+  backdrop.className = backdropName(page);
   const hallShot = `${BASE}assets/photos/179dc240d900c83a37d30bab82ce397d.webp`;
   if (page === 4) backdrop.style.backgroundImage = `linear-gradient(90deg, rgba(17,17,17,.84), rgba(17,17,17,.28) 68%), url("${hallShot}")`;
-  else if (page === 12) backdrop.style.backgroundImage = `linear-gradient(180deg, rgba(17,17,17,.62), rgba(17,17,17,0) 22%), linear-gradient(100deg, rgba(17,17,17,.84) 0%, rgba(17,17,17,.5) 34%, rgba(17,17,17,.16) 68%), url("${COWORK}")`;
+  else if (page === opcPage()) backdrop.style.backgroundImage = `linear-gradient(180deg, rgba(17,17,17,.62), rgba(17,17,17,0) 22%), linear-gradient(100deg, rgba(17,17,17,.84) 0%, rgba(17,17,17,.5) 34%, rgba(17,17,17,.16) 68%), url("${COWORK}")`;
   else backdrop.style.backgroundImage = '';
-  document.body.classList.toggle('dark', page === 4 || (page >= 6 && page <= 12));
+  document.body.classList.toggle('dark', page === 4 || isEventPage(page) || page === opcPage());
   if (page >= 1 && page <= 4) {
     ident.classList.add(['lay-left', 'lay-right', 'lay-orbit', 'lay-bleed'][page - 1]);
     document.querySelectorAll('.ident-panel').forEach((panel, i) => panel.classList.toggle('show', i === page - 1));
     const title = document.querySelector(`.ident-panel[data-i="${page - 1}"] h2`);
     if (title) revealChars(title);
   }
-  if (page >= 6 && page <= 11) {
-    const ev = page - 6;
+  if (isEventPage(page)) {
+    const ev = page - EVENT_START;
     if (ev !== active || !switchedAt) {
       prev = active;
       active = ev;
@@ -809,11 +856,12 @@ function showPage(index) {
     paintMenu();
   }
   const photos = pagePhotos(page);
-  if (photos.length) paintPhotos(flyCards, photos, page === 7 ? 0 : -1);
+  const videoOn = isEventPage(page) && EVENTS[page - EVENT_START].video;
+  if (photos.length) paintPhotos(flyCards, photos, videoOn ? 0 : -1);
   if (page === 0 && booted) document.querySelectorAll('#hero [data-split]').forEach((el) => revealChars(el));
   if (page === 5) revealChars(document.querySelector('#beat h2'));
-  if (page === 12) revealChars(document.querySelector('#opc h2'));
-  if (page === 13) revealChars(document.getElementById('close-title'));
+  if (page === opcPage()) revealChars(document.querySelector('#opc h2'));
+  if (page === closePage()) revealChars(document.getElementById('close-title'));
 }
 
 function bindPaging() {
@@ -863,7 +911,7 @@ document.querySelectorAll('.nav a').forEach((link) => {
   link.addEventListener('click', (event) => {
     if (lite) return;
     event.preventDefault();
-    const to = { '#hero': 0, '#identities': 1, '#community': 6, '#opc': 12, '#close': 13 };
+    const to = { '#hero': 0, '#identities': 1, '#community': EVENT_START, '#opc': opcPage(), '#close': closePage() };
     showPage(to[link.getAttribute('href')] ?? 0);
   });
 });
@@ -885,6 +933,6 @@ window.addEventListener('scroll', heroScroll, { passive: true });
 heroScroll();
 requestAnimationFrame(frame);
 
-window.__setLayout = (index) => showPage(6 + index);
+window.__setLayout = (index) => showPage(EVENT_START + index);
 window.__showPage = showPage;
 window.__layout = () => active;

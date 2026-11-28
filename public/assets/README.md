@@ -23,7 +23,7 @@ assets/
 - `event-2.jpg` - 非正式客厅音乐会
 - `event-3.jpg` - 紫定不凡
 - `event-4.jpg` - 三口入定（品茶局）
-- `event-5.jpg` - 今晚必须拼完（桌游）
+- `event-5.jpg` - 天黑请闭眼（桌游）
 - `event-6.jpg` - 一些瞬间（大合影）
 - `event-7.jpg` 至 `event-18.jpg` - 其他活动照片
 

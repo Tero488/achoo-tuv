@@ -440,7 +440,7 @@ function generatePlaceholderPhotos() {
 ### 自造内容
 - **活动名称**（3个）：
   - 三口入定（品茶局）
-  - 今晚必须拼完（桌游）
+  - 天黑请闭眼（桌游）
   - 一些瞬间（大合影）
 - **英文标题**：WHO AM I, COMMUNITY, VISION 2027, LET'S CONNECT
 

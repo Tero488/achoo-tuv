@@ -133,7 +133,6 @@ button, a, img, video { -webkit-user-drag: none; }
   position: absolute;
   inset: 0;
   perspective: 1200px;
-  transform-style: preserve-3d;
   z-index: 3;
 }
 
@@ -149,7 +148,6 @@ button, a, img, video { -webkit-user-drag: none; }
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   cursor: pointer;
-  transform-style: preserve-3d;
   will-change: transform;
 }
 
