@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Anton&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
   <div id="app">
@@ -18,6 +18,8 @@
 
     <!-- 3D Canvas for terrain and hero -->
     <canvas id="webgl-canvas"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
 
     <aside id="depth-rail" aria-hidden="true">
       <span data-depth="surface">地表</span>
@@ -33,7 +35,7 @@
       <section id="opening" class="screen layer-surface" data-layer="surface">
         <div class="strata-transition grass"></div>
         <div class="content">
-          <p class="stratum-kicker">SURFACE</p>
+          <p class="stratum-kicker">CHAPTER 00 — SURFACE</p>
           <div class="hero-branding">
             <img class="avatar" src="/assets/portfolio/crops/avatar.webp" alt="啊湫">
             <div>
@@ -58,14 +60,11 @@
         <div class="strata-transition soil-1"></div>
         <div class="content">
           <div class="layer-label">01</div>
-          <p class="stratum-kicker">TOPSOIL</p>
+          <p class="stratum-kicker">CHAPTER 01 — TOPSOIL</p>
           <h2 class="section-title">应届毕业大学生</h2>
           <div class="identity-content">
             <p class="identity-desc">2026 年毕业于湖南涉外经济学院</p>
             <p class="identity-desc">环境 / 园林景观设计专业</p>
-            <div class="identity-visual">
-              <div class="growing-element plant-sprout"></div>
-            </div>
           </div>
         </div>
         <div class="contour-lines"></div>
@@ -76,14 +75,11 @@
         <div class="strata-transition soil-2"></div>
         <div class="content">
           <div class="layer-label">02</div>
-          <p class="stratum-kicker">SUBSOIL</p>
+          <p class="stratum-kicker">CHAPTER 02 — SUBSOIL</p>
           <h2 class="section-title">创业者</h2>
           <div class="identity-content">
             <p class="identity-desc">22 岁，在长沙创业</p>
             <p class="identity-desc">运营阅方咖啡（茶咖店）</p>
-            <div class="identity-visual">
-              <div class="growing-element plant-stem"></div>
-            </div>
           </div>
         </div>
         <div class="contour-lines"></div>
@@ -94,7 +90,7 @@
         <div class="strata-transition soil-3"></div>
         <div class="content">
           <div class="layer-label">03</div>
-          <p class="stratum-kicker">ROOTS</p>
+          <p class="stratum-kicker">CHAPTER 03 — ROOTS</p>
           <h2 class="section-title">AI 深度使用者</h2>
           <div class="identity-content">
             <p class="identity-desc">AI 电影级网页交互设计 · AI Agent / Vibe Coding 玩家 · 飞书多维表格重度用户</p>
@@ -121,9 +117,6 @@
                 <span class="ai-work-label">飞书多维表格</span>
               </div>
             </div>
-            <div class="identity-visual">
-              <div class="growing-element plant-leaves"></div>
-            </div>
           </div>
         </div>
         <div class="contour-lines"></div>
@@ -134,14 +127,11 @@
         <div class="strata-transition soil-4"></div>
         <div class="content">
           <div class="layer-label">04</div>
-          <p class="stratum-kicker">HUMUS</p>
+          <p class="stratum-kicker">CHAPTER 04 — HUMUS</p>
           <h2 class="section-title">人才会客厅主理人</h2>
           <div class="identity-content">
             <p class="identity-desc">长沙人才会客厅（湖南国际商务中心）</p>
             <p class="identity-desc">阅方运营团队运营主理人</p>
-            <div class="identity-visual">
-              <div class="growing-element plant-flowers"></div>
-            </div>
           </div>
         </div>
         <div class="contour-lines"></div>
@@ -152,7 +142,7 @@
         <div class="strata-transition underground"></div>
         <div class="content">
           <div class="layer-label">05</div>
-          <p class="stratum-kicker">UNDERGROUND</p>
+          <p class="stratum-kicker">CHAPTER 05 — UNDERGROUND</p>
           <h2 class="section-title">阅见社群</h2>
           <h3 class="subsection-title">一个把吃喝玩乐带进来的青年兴趣社群</h3>
           <div class="photo-gallery" id="photoGallery">
@@ -167,7 +157,7 @@
         <div class="strata-transition bedrock"></div>
         <div class="content">
           <div class="layer-label">06</div>
-          <p class="stratum-kicker">BEDROCK</p>
+          <p class="stratum-kicker">CHAPTER 06 — BEDROCK</p>
           <h2 class="section-title">OPC 创新社区</h2>
           <div class="vision-content">
             <h3 class="vision-headline">2027</h3>
@@ -185,7 +175,7 @@
       <section id="closing" class="screen layer-deep-bedrock" data-layer="deep-bedrock">
         <div class="particle-burst" id="particleBurst"></div>
         <div class="content">
-          <div class="layer-label">终点</div>
+          <p class="stratum-kicker">END — CONTACT</p>
           <h2 class="closing-title">参与方式</h2>
           <div class="closing-content">
             <div class="qr-codes">
@@ -234,10 +224,7 @@
     <!-- Loading screen -->
     <div id="loading-screen">
       <div class="loader">
-        <div class="loader-plant">
-          <div class="plant-growing"></div>
-        </div>
-        <div class="loader-text">Loading...</div>
+        <div class="loader-text">TU V</div>
         <div class="loader-bar">
           <div class="loader-progress"></div>
         </div>

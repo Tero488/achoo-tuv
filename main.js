@@ -115,7 +115,7 @@ class CustomCursor {
     this.cursorPos = { x: 0, y: 0 };
     this.targetPos = { x: 0, y: 0 };
     this.trail = [];
-    this.maxTrailLength = 20;
+    this.maxTrailLength = 14;
     
     this.init();
   }
@@ -145,13 +145,13 @@ class CustomCursor {
     });
 
     document.addEventListener('mousedown', () => {
-      this.cursor.style.width = '32px';
-      this.cursor.style.height = '32px';
+      this.cursor.style.width = '6px';
+      this.cursor.style.height = '6px';
     });
 
     document.addEventListener('mouseup', () => {
-      this.cursor.style.width = '24px';
-      this.cursor.style.height = '24px';
+      this.cursor.style.width = '10px';
+      this.cursor.style.height = '10px';
     });
 
     this.animate();
@@ -171,17 +171,11 @@ class CustomCursor {
       point.life -= 0.045;
       
       if (point.life > 0) {
-        const size = 7 * point.life;
-        this.ctx.save();
-        this.ctx.translate(point.x, point.y);
-        this.ctx.rotate(point.life * 4);
-        this.ctx.fillStyle = `rgba(208, 255, 0, ${point.life * 0.75})`;
+        const size = 1.4 * point.life;
+        this.ctx.fillStyle = `rgba(231, 225, 214, ${point.life * 0.55})`;
         this.ctx.beginPath();
-        this.ctx.ellipse(0, 0, size, size * 0.45, 0, 0, Math.PI * 2);
+        this.ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
         this.ctx.fill();
-        this.ctx.strokeStyle = `rgba(208, 255, 0, ${point.life * 0.35})`;
-        this.ctx.stroke();
-        this.ctx.restore();
       }
     });
     
@@ -225,15 +219,15 @@ class ThreeScene {
 
   setupScene() {
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x0a0a08, 0.012);
+    this.scene.fog = new THREE.FogExp2(0x070706, 0.028);
 
     this.camera = new THREE.PerspectiveCamera(
-      70,
+      38,
       window.innerWidth / window.innerHeight,
       0.1,
-      1000
+      200
     );
-    this.camera.position.set(0, 15, 25);
+    this.camera.position.set(0, 14, 24);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
@@ -246,109 +240,174 @@ class ThreeScene {
     this.renderer.setClearColor(0x000000, 0);
   }
 
+  heightAt(x, z) {
+    return Math.sin(x * 0.11) * Math.cos(z * 0.08) * 1.6
+      + Math.sin(x * 0.035 + z * 0.04) * 0.9;
+  }
+
   createTerrain() {
-    const geometry = new THREE.PlaneGeometry(120, 120, 80, 80);
-    const material = new THREE.MeshStandardMaterial({
-      color: 0x4a7c59,
-      wireframe: false,
-      flatShading: true,
-      transparent: true,
-      opacity: 0.85,
-    });
+    const size = 46;
+    const seg = 42;
+    const step = size / seg;
+    const origin = -size / 2;
+    const sample = (ix, iz) => this.heightAt(origin + ix * step, origin + iz * step);
+    const lines = [];
 
-    this.terrainMat = material;
-    this.terrain = new THREE.Mesh(geometry, material);
-    this.terrain.rotation.x = -Math.PI / 2;
-    this.terrain.position.y = -8;
-    
-    const positions = geometry.attributes.position;
-    for (let i = 0; i < positions.count; i++) {
-      const x = positions.getX(i);
-      const y = positions.getY(i);
-      const wave = Math.sin(x * 0.08) * Math.cos(y * 0.08) * 3;
-      positions.setZ(i, wave);
+    for (let level = -2.2; level <= 2.2; level += 0.38) {
+      for (let iz = 0; iz < seg; iz++) {
+        for (let ix = 0; ix < seg; ix++) {
+          const x0 = origin + ix * step;
+          const z0 = origin + iz * step;
+          const c = [
+            sample(ix, iz) - level,
+            sample(ix + 1, iz) - level,
+            sample(ix + 1, iz + 1) - level,
+            sample(ix, iz + 1) - level,
+          ];
+          const corners = [
+            [x0, z0],
+            [x0 + step, z0],
+            [x0 + step, z0 + step],
+            [x0, z0 + step],
+          ];
+          const pts = [];
+          for (let e = 0; e < 4; e++) {
+            const a = c[e];
+            const b = c[(e + 1) % 4];
+            if (a * b < 0) {
+              const t = a / (a - b);
+              const p0 = corners[e];
+              const p1 = corners[(e + 1) % 4];
+              pts.push([p0[0] + (p1[0] - p0[0]) * t, level, p0[1] + (p1[1] - p0[1]) * t]);
+            }
+          }
+          if (pts.length >= 2) {
+            lines.push(...pts[0], ...pts[1]);
+            if (pts.length === 4) lines.push(...pts[2], ...pts[3]);
+          }
+        }
+      }
     }
-    geometry.computeVertexNormals();
 
-    this.scene.add(this.terrain);
-
-    // Add wireframe overlay
-    const wireframeGeo = geometry.clone();
-    const wireframeMat = new THREE.MeshBasicMaterial({
-      color: 0xd0ff00,
-      wireframe: true,
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+    const contours = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({
+      color: 0xcfc6b6,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.38,
+    }));
+    contours.position.y = 8;
+    this.land = new THREE.Group();
+    this.land.add(contours);
+
+    const dustCount = 2800;
+    const dust = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      const x = (Math.random() - 0.5) * size;
+      const z = (Math.random() - 0.5) * size;
+      dust[i * 3] = x;
+      dust[i * 3 + 1] = this.heightAt(x, z);
+      dust[i * 3 + 2] = z;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dust, 3));
+    const dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+      color: 0xb7b1a4,
+      size: 1.35,
+      sizeAttenuation: false,
+      transparent: true,
+      opacity: 0.45,
+    }));
+    dustPoints.position.y = 8;
+    this.land.add(dustPoints);
+
+    const strataColors = ['#3d342b', '#2c241d', '#241c17', '#1a1512', '#100e0c'];
+    strataColors.forEach((hex, i) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = hex;
+      ctx.fillRect(0, 0, 256, 128);
+      for (let n = 0; n < 1800; n++) {
+        const g = 30 + Math.random() * 50;
+        ctx.fillStyle = `rgba(${g}, ${g - 8}, ${g - 16}, 0.22)`;
+        ctx.fillRect(Math.random() * 256, Math.random() * 128, 2, 1);
+      }
+      ctx.strokeStyle = 'rgba(20, 14, 10, 0.55)';
+      ctx.lineWidth = 1;
+      for (let n = 0; n < 5; n++) {
+        ctx.beginPath();
+        ctx.moveTo(Math.random() * 256, 0);
+        ctx.bezierCurveTo(80, 30, 160, 80, Math.random() * 256, 128);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 1);
+      const slab = new THREE.Mesh(
+        new THREE.BoxGeometry(34, 1.15, 14),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 })
+      );
+      slab.position.set(0, 5.2 - i * 3.1, -1);
+      this.land.add(slab);
     });
-    const wireframe = new THREE.Mesh(wireframeGeo, wireframeMat);
-    wireframe.rotation.x = -Math.PI / 2;
-    wireframe.position.y = -7.9;
-    this.scene.add(wireframe);
+
+    this.scene.add(this.land);
   }
 
   createPlantHero() {
-    // Create a stylized 3D plant from geometric shapes
-    const plantGroup = new THREE.Group();
+    const group = new THREE.Group();
+    const verts = [];
+    const grow = (x, y, z, yaw, pitch, depth, len) => {
+      if (depth < 0) return;
+      const dx = Math.cos(pitch) * Math.sin(yaw) * len;
+      const dy = Math.sin(pitch) * len;
+      const dz = Math.cos(pitch) * Math.cos(yaw) * len;
+      verts.push(x, y, z, x + dx, y + dy, z + dz);
+      grow(x + dx, y + dy, z + dz, yaw + 0.55, pitch - 0.42, depth - 1, len * 0.72);
+      grow(x + dx, y + dy, z + dz, yaw - 0.62, pitch - 0.28, depth - 1, len * 0.66);
+    };
+    grow(0, 0, 0, 0.15, 1.2, 5, 1.7);
 
-    // Stem
-    const stemGeo = new THREE.CylinderGeometry(0.3, 0.4, 8, 8);
-    const stemMat = new THREE.MeshStandardMaterial({
-      color: 0x4a7c59,
-      emissive: 0xd0ff00,
-      emissiveIntensity: 0.1,
-    });
-    const stem = new THREE.Mesh(stemGeo, stemMat);
-    stem.position.y = 4;
-    plantGroup.add(stem);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    group.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
+      color: 0xe7e1d6,
+      transparent: true,
+      opacity: 0.8,
+    })));
 
-    // Leaves
-    const leafGeo = new THREE.SphereGeometry(1.5, 8, 8);
-    const leafMat = new THREE.MeshStandardMaterial({
-      color: 0x4a7c59,
-      emissive: 0xd0ff00,
-      emissiveIntensity: 0.2,
-    });
-
-    for (let i = 0; i < 5; i++) {
-      const leaf = new THREE.Mesh(leafGeo, leafMat);
-      const angle = (i / 5) * Math.PI * 2;
-      const height = 3 + i * 1.5;
-      leaf.position.set(
-        Math.cos(angle) * 2,
-        height,
-        Math.sin(angle) * 2
-      );
-      leaf.scale.set(1, 0.3, 1);
-      plantGroup.add(leaf);
+    const count = 180;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 3.2;
+      positions[i * 3 + 1] = 3.2 + Math.random() * 2.4;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 3.2;
     }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    group.add(new THREE.Points(pGeo, new THREE.PointsMaterial({
+      color: 0xc6e36a,
+      size: 1.6,
+      sizeAttenuation: false,
+      transparent: true,
+      opacity: 0.55,
+    })));
 
-    // Flower on top
-    const flowerGeo = new THREE.SphereGeometry(1, 8, 8);
-    const flowerMat = new THREE.MeshStandardMaterial({
-      color: 0xffeb3b,
-      emissive: 0xd0ff00,
-      emissiveIntensity: 0.4,
-    });
-    const flower = new THREE.Mesh(flowerGeo, flowerMat);
-    flower.position.y = 10;
-    plantGroup.add(flower);
-
-    plantGroup.position.set(8, 0, 0);
-    this.plantHero = plantGroup;
-    this.scene.add(plantGroup);
+    group.position.set(7.5, 8, 0);
+    this.plantHero = group;
+    this.scene.add(group);
   }
 
   setupLights() {
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-    this.scene.add(ambientLight);
-
-    const pointLight = new THREE.PointLight(0xd0ff00, 2, 100);
-    pointLight.position.set(0, 20, 10);
-    this.scene.add(pointLight);
-
-    const pointLight2 = new THREE.PointLight(0xffeb3b, 1, 80);
-    pointLight2.position.set(-15, 15, -10);
-    this.scene.add(pointLight2);
+    this.scene.add(new THREE.AmbientLight(0xc8c2b4, 0.35));
+    const rim = new THREE.DirectionalLight(0xf0ebe2, 1.1);
+    rim.position.set(-8, 18, 10);
+    this.scene.add(rim);
+    const fill = new THREE.PointLight(0x8d9a78, 0.35, 40);
+    fill.position.set(6, 10, 6);
+    this.scene.add(fill);
   }
 
   setupEventListeners() {
@@ -361,28 +420,14 @@ class ThreeScene {
 
     // Easter egg: click to make plant dance
     document.addEventListener('click', () => {
-      if (this.plantHero) {
-        this.clicks++;
-        gsap.to(this.plantHero.rotation, {
-          y: this.plantHero.rotation.y + Math.PI * 2,
-          duration: 1,
-          ease: 'elastic.out(1, 0.3)',
-        });
-        
-        gsap.to(this.plantHero.scale, {
-          x: 1.2,
-          y: 1.2,
-          z: 1.2,
-          duration: 0.3,
-          yoyo: true,
-          repeat: 1,
-          ease: 'power2.inOut',
-        });
-
-        if (this.clicks % 5 === 0) {
-          console.log('🌱 Plant is happy! Clicks:', this.clicks);
-        }
-      }
+      if (!this.plantHero || this.blooming) return;
+      this.blooming = true;
+      gsap.to(this.plantHero.rotation, {
+        y: this.plantHero.rotation.y + 0.7,
+        duration: 2.4,
+        ease: 'power3.out',
+        onComplete: () => { this.blooming = false; },
+      });
     });
   }
 
@@ -400,76 +445,25 @@ class ThreeScene {
     this.mousePos.x += (this.targetMousePos.x - this.mousePos.x) * 0.1;
     this.mousePos.y += (this.targetMousePos.y - this.mousePos.y) * 0.1;
 
-    // Plant hero follows mouse
-    if (this.plantHero) {
-      this.plantHero.rotation.y = this.mousePos.x * 0.3;
-      this.plantHero.rotation.x = this.mousePos.y * 0.2;
-      
-      // Breathing animation
-      const breathScale = 1 + Math.sin(this.time * 2) * 0.05;
-      this.plantHero.scale.y = breathScale;
-      
-      // Gentle sway
-      this.plantHero.position.x = 8 + Math.sin(this.time) * 0.5;
+    if (this.plantHero && !this.blooming) {
+      const aim = this.mousePos.x * 0.35;
+      this.plantHero.rotation.y += (aim - this.plantHero.rotation.y) * 0.04;
+      const breath = 1 + Math.sin(this.time * 0.7) * 0.018;
+      this.plantHero.scale.set(breath, breath, breath);
     }
+    if (this.land) this.land.rotation.y = Math.sin(this.time * 0.08) * 0.08;
 
-    // Terrain animation
-    if (this.terrain) {
-      const positions = this.terrain.geometry.attributes.position;
-      for (let i = 0; i < positions.count; i++) {
-        const x = positions.getX(i);
-        const y = positions.getY(i);
-        const wave = Math.sin(x * 0.08 + this.time * 2) * 
-                     Math.cos(y * 0.08 + this.time * 2) * 3;
-        positions.setZ(i, wave);
-      }
-      positions.needsUpdate = true;
-    }
+    const fogA = new THREE.Color(0x121614);
+    const fogB = new THREE.Color(0x070706);
+    if (this.scene.fog) this.scene.fog.color.copy(fogA).lerp(fogB, scrollProgress);
 
-    // Strata palette: surface grass → soil → bedrock
-    const strata = [
-      { t: 0, terrain: 0x4a7c59, fog: 0x87ceeb },
-      { t: 0.22, terrain: 0x8b7355, fog: 0x6b5444 },
-      { t: 0.45, terrain: 0x5b4434, fog: 0x3a2a22 },
-      { t: 0.7, terrain: 0x2a1f1a, fog: 0x1a1410 },
-      { t: 1, terrain: 0x14110e, fog: 0x0a0a08 },
-    ];
-    let a = strata[0];
-    let b = strata[strata.length - 1];
-    for (let i = 0; i < strata.length - 1; i++) {
-      if (scrollProgress >= strata[i].t && scrollProgress <= strata[i + 1].t) {
-        a = strata[i];
-        b = strata[i + 1];
-        break;
-      }
-    }
-    const span = Math.max(0.0001, b.t - a.t);
-    const k = Math.min(1, Math.max(0, (scrollProgress - a.t) / span));
-    if (this.terrainMat) {
-      const c1 = new THREE.Color(a.terrain);
-      const c2 = new THREE.Color(b.terrain);
-      this.terrainMat.color.copy(c1).lerp(c2, k);
-    }
-    if (this.scene.fog) {
-      const f1 = new THREE.Color(a.fog);
-      const f2 = new THREE.Color(b.fog);
-      this.scene.fog.color.copy(f1).lerp(f2, k);
-    }
-
-    // Camera dive through strata based on scroll
-    const targetY = 15 - scrollProgress * 70;
-    const targetZ = 25 - scrollProgress * 35;
-    const targetX = this.mousePos.x * 3;
-    
-    this.camera.position.y += (targetY - this.camera.position.y) * 0.05;
-    this.camera.position.z += (targetZ - this.camera.position.z) * 0.05;
-    this.camera.position.x += (targetX - this.camera.position.x) * 0.05;
-    
-    this.camera.lookAt(
-      this.mousePos.x * 5,
-      -scrollProgress * 15,
-      0
-    );
+    const targetY = 14 - scrollProgress * 30;
+    const targetZ = 24 - scrollProgress * 8;
+    const targetX = this.mousePos.x * 1.4;
+    this.camera.position.y += (targetY - this.camera.position.y) * 0.018;
+    this.camera.position.z += (targetZ - this.camera.position.z) * 0.018;
+    this.camera.position.x += (targetX - this.camera.position.x) * 0.018;
+    this.camera.lookAt(this.mousePos.x * 1.5, this.camera.position.y - 3.5, 0);
   }
 
   animate() {
@@ -661,6 +655,7 @@ class ScrollManager {
         }
       });
       this.currentScreen = best;
+      this.screens.forEach((screen, i) => screen.classList.toggle('is-in', i === best));
       const layer = this.screens[best]?.dataset.layer || '';
       const depth = layer === 'surface' ? 'surface'
         : layer === 'underground' ? 'underground'
@@ -814,7 +809,7 @@ class ParticleBurst {
         vx: (Math.random() - 0.5) * 15,
         vy: (Math.random() - 0.5) * 15,
         life: 1.0,
-        size: Math.random() * 8 + 2,
+        size: Math.random() * 2.2 + 0.6,
       });
     }
     
@@ -831,9 +826,9 @@ class ParticleBurst {
       p.life -= 0.02;
       
       if (p.life > 0) {
-        this.ctx.fillStyle = `rgba(208, 255, 0, ${p.life})`;
+        this.ctx.fillStyle = `rgba(231, 225, 214, ${p.life * 0.85})`;
         this.ctx.beginPath();
-        this.ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        this.ctx.arc(p.x, p.y, Math.min(p.size, 3.2) * p.life, 0, Math.PI * 2);
         this.ctx.fill();
       }
     });
