@@ -100,7 +100,7 @@ const OPC_PHOTOS = [
   srcOf('c169c50bc06d8908f6a6b985cc870ef4'),
 ];
 const AVATAR = `${BASE}assets/photos/avatar-anime.jpg`;
-const POSTER_CAFE = `${BASE}assets/photos/yuefang-poster-v2.jpg`;
+const POSTER_CAFE = `${BASE}assets/photos/yuefang-poster-v3.jpg`;
 [AVATAR, POSTER_CAFE].forEach((src) => {
   const img = new Image();
   img.decoding = 'async';
