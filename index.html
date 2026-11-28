@@ -18,6 +18,13 @@
 
     <!-- 3D Canvas for terrain and hero -->
     <canvas id="webgl-canvas"></canvas>
+
+    <aside id="depth-rail" aria-hidden="true">
+      <span data-depth="surface">地表</span>
+      <span data-depth="soil">土层</span>
+      <span data-depth="underground">地下</span>
+      <span data-depth="bedrock">基岩</span>
+    </aside>
     
     <!-- Scroll Container with strata layers -->
     <div id="scroll-container">
@@ -26,12 +33,16 @@
       <section id="opening" class="screen layer-surface" data-layer="surface">
         <div class="strata-transition grass"></div>
         <div class="content">
+          <p class="stratum-kicker">SURFACE</p>
           <div class="hero-branding">
-            <h1 class="display-title">啊湫 TuV</h1>
-            <div class="tags">
-              <span class="tag">#AI颜值控</span>
-              <span class="tag">#大学生创业者</span>
-              <span class="tag">#不懂代码的程序猿</span>
+            <img class="avatar" src="/assets/portfolio/crops/avatar.webp" alt="啊湫">
+            <div>
+              <h1 class="display-title">啊湫 <span>TuV</span></h1>
+              <div class="tags">
+                <span class="tag">#AI颜值控</span>
+                <span class="tag">#大学生创业者</span>
+                <span class="tag">#不懂代码的程序猿</span>
+              </div>
             </div>
           </div>
         </div>
@@ -47,10 +58,11 @@
         <div class="strata-transition soil-1"></div>
         <div class="content">
           <div class="layer-label">01</div>
+          <p class="stratum-kicker">TOPSOIL</p>
           <h2 class="section-title">应届毕业大学生</h2>
           <div class="identity-content">
-            <p class="identity-desc">2026年毕业于湖南涉外经济学院</p>
-            <p class="identity-desc">环境/园林景观设计专业</p>
+            <p class="identity-desc">2026 年毕业于湖南涉外经济学院</p>
+            <p class="identity-desc">环境 / 园林景观设计专业</p>
             <div class="identity-visual">
               <div class="growing-element plant-sprout"></div>
             </div>
@@ -64,9 +76,10 @@
         <div class="strata-transition soil-2"></div>
         <div class="content">
           <div class="layer-label">02</div>
+          <p class="stratum-kicker">SUBSOIL</p>
           <h2 class="section-title">创业者</h2>
           <div class="identity-content">
-            <p class="identity-desc">22岁，在长沙创业</p>
+            <p class="identity-desc">22 岁，在长沙创业</p>
             <p class="identity-desc">运营阅方咖啡（茶咖店）</p>
             <div class="identity-visual">
               <div class="growing-element plant-stem"></div>
@@ -81,19 +94,33 @@
         <div class="strata-transition soil-3"></div>
         <div class="content">
           <div class="layer-label">03</div>
+          <p class="stratum-kicker">ROOTS</p>
           <h2 class="section-title">AI 深度使用者</h2>
           <div class="identity-content">
+            <p class="identity-desc">AI 电影级网页交互设计 · AI Agent / Vibe Coding 玩家 · 飞书多维表格重度用户</p>
+            <p class="identity-desc identity-small">日常工作伙伴主要是一群 AI 队友：文档、出图、小红书内容和运营、编程，各有专门的 AI bot。</p>
             <div class="ai-work-showcase">
               <div class="ai-work-item">
-                <img src="/assets/portfolio/page-3.jpg" alt="AI电影级网页交互设计" loading="lazy">
-                <span class="ai-work-label">AI电影级网页交互设计</span>
+                <img src="/assets/portfolio/crops/web-quietlab.webp" alt="AI 网页作品 Quietlab" loading="lazy">
+                <span class="ai-work-label">AI 网页 · Quietlab</span>
               </div>
               <div class="ai-work-item">
-                <img src="/assets/portfolio/page-4.jpg" alt="飞书多维表格" loading="lazy">
-                <span class="ai-work-label">AI Agent / Vibe Coding</span>
+                <img src="/assets/portfolio/crops/web-aetherion.webp" alt="AI 网页作品 Aetheron" loading="lazy">
+                <span class="ai-work-label">AI 网页 · Aetheron</span>
+              </div>
+              <div class="ai-work-item">
+                <img src="/assets/portfolio/crops/web-nature.webp" alt="AI 网页作品 Measure Nature" loading="lazy">
+                <span class="ai-work-label">AI 网页 · Measure Nature</span>
+              </div>
+              <div class="ai-work-item">
+                <img src="/assets/portfolio/crops/yingshi.webp" alt="影视飓风风格小红书数据看板" loading="lazy">
+                <span class="ai-work-label">影视飓风风格 · 小红书看板</span>
+              </div>
+              <div class="ai-work-item wide">
+                <img src="/assets/portfolio/crops/feishu.webp" alt="飞书多维表格" loading="lazy">
+                <span class="ai-work-label">飞书多维表格</span>
               </div>
             </div>
-            <p class="identity-desc">日常工作伙伴主要是一群 AI 队友</p>
             <div class="identity-visual">
               <div class="growing-element plant-leaves"></div>
             </div>
@@ -107,6 +134,7 @@
         <div class="strata-transition soil-4"></div>
         <div class="content">
           <div class="layer-label">04</div>
+          <p class="stratum-kicker">HUMUS</p>
           <h2 class="section-title">人才会客厅主理人</h2>
           <div class="identity-content">
             <p class="identity-desc">长沙人才会客厅（湖南国际商务中心）</p>
@@ -124,6 +152,7 @@
         <div class="strata-transition underground"></div>
         <div class="content">
           <div class="layer-label">05</div>
+          <p class="stratum-kicker">UNDERGROUND</p>
           <h2 class="section-title">阅见社群</h2>
           <h3 class="subsection-title">一个把吃喝玩乐带进来的青年兴趣社群</h3>
           <div class="photo-gallery" id="photoGallery">
@@ -138,13 +167,14 @@
         <div class="strata-transition bedrock"></div>
         <div class="content">
           <div class="layer-label">06</div>
+          <p class="stratum-kicker">BEDROCK</p>
           <h2 class="section-title">OPC 创新社区</h2>
           <div class="vision-content">
-            <h3 class="vision-headline">2027 明年落地</h3>
+            <h3 class="vision-headline">2027</h3>
             <div class="vision-description">
-              <p class="vision-para">基于人才会客厅，和阅见社群结合</p>
-              <p class="vision-highlight">和现有所有 OPC 社区不同：<br>不只是工作，也把生活的吃喝玩乐带进去</p>
-              <p class="vision-para">现在先把社群内容做起来，明年社区落地</p>
+              <p class="vision-para">基于人才会客厅，和阅见社群结合。</p>
+              <p class="vision-highlight">和现有所有 OPC 社区不同：<br>不只是工作，也把生活的吃喝玩乐带进去。</p>
+              <p class="vision-para">现在先把社群内容做起来，明年社区落地。</p>
             </div>
           </div>
         </div>
@@ -161,13 +191,13 @@
             <div class="qr-codes">
               <div class="qr-item">
                 <div class="qr-frame">
-                  <img src="/assets/qr/qr-wechat.svg" alt="微信二维码">
+                  <img src="/qr-wechat.png" alt="微信二维码">
                 </div>
                 <p>添加微信</p>
               </div>
               <div class="qr-item">
                 <div class="qr-frame">
-                  <img src="/assets/qr/qr-group.svg" alt="社群二维码">
+                  <img src="/qr-group.png" alt="社群二维码">
                 </div>
                 <p>加入社群</p>
               </div>

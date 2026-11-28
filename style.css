@@ -951,6 +951,183 @@ body {
   background: linear-gradient(135deg, var(--color-sky), var(--color-grass));
 }
 
+/* ============================================
+   SECOND PASS: strata read-through, gallery, portrait
+   ============================================ */
+
+body {
+  background: #102018;
+}
+
+#webgl-canvas {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.layer-surface {
+  background: linear-gradient(to bottom, rgba(135, 206, 235, 0.55), rgba(74, 124, 89, 0.62));
+}
+.layer-soil-1 { background: rgba(139, 115, 85, 0.72); }
+.layer-soil-2 { background: rgba(107, 84, 68, 0.75); }
+.layer-soil-3 { background: rgba(91, 68, 52, 0.78); }
+.layer-soil-4 { background: rgba(75, 52, 36, 0.8); }
+.layer-underground { background: rgba(28, 22, 18, 0.82); }
+.layer-bedrock { background: rgba(16, 12, 10, 0.86); }
+.layer-deep-bedrock { background: rgba(8, 8, 6, 0.9); }
+
+.no-webgl .layer-surface { background: linear-gradient(to bottom, #7ec8e3, #3f6b4e); }
+.no-webgl .layer-soil-1 { background: #8B7355; }
+.no-webgl .layer-soil-2 { background: #6B5444; }
+.no-webgl .layer-soil-3 { background: #5B4434; }
+.no-webgl .layer-soil-4 { background: #4B3424; }
+.no-webgl .layer-underground { background: #2a1f1a; }
+.no-webgl .layer-bedrock { background: #1a1410; }
+.no-webgl .layer-deep-bedrock { background: #0a0a08; }
+
+.strata-transition {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 2rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.18em;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.18) 0 6px,
+    transparent 6px 14px
+  );
+}
+.strata-transition.grass::after { content: '剖面 · 草皮'; }
+.strata-transition.soil-1::after { content: '剖面 · 表土'; }
+.strata-transition.soil-2::after { content: '剖面 · 心土'; }
+.strata-transition.soil-3::after { content: '剖面 · 根系'; }
+.strata-transition.soil-4::after { content: '剖面 · 腐殖层'; }
+.strata-transition.underground::after { content: '剖面 · 地下'; }
+.strata-transition.bedrock::after { content: '剖面 · 基岩'; }
+
+.stratum-kicker {
+  font-family: var(--font-display);
+  letter-spacing: 0.42em;
+  font-size: 0.95rem;
+  color: var(--color-primary);
+  margin-bottom: 0.4rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+#opening { text-align: left; }
+.hero-branding {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2.5rem;
+  animation: float 6s ease-in-out infinite;
+}
+.avatar {
+  width: 210px;
+  height: 270px;
+  object-fit: cover;
+  object-position: center top;
+  border: 3px solid var(--color-primary);
+  box-shadow: var(--glow);
+  flex: none;
+}
+.display-title span {
+  display: inline-block;
+  margin-left: 0.35rem;
+}
+
+#depth-rail {
+  position: fixed;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+#depth-rail span {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.25em;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+#depth-rail span.active {
+  color: var(--color-primary);
+  text-shadow: var(--glow);
+}
+
+.identity-small {
+  font-size: 1.05rem !important;
+  max-width: 920px;
+  opacity: 0.92;
+}
+#identity-ai-user .identity-visual { display: none; }
+.ai-work-showcase {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.ai-work-item img {
+  height: 150px;
+  object-fit: cover;
+  object-position: top center;
+}
+.ai-work-label { font-size: 0.78rem; padding: 0.45rem; }
+
+.event-block { margin-bottom: 1.25rem; }
+.event-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  color: var(--color-primary);
+  font-size: 1.25rem;
+  margin-bottom: 0.55rem;
+}
+.event-heading small {
+  color: var(--color-text-dim);
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+.event-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.7rem;
+}
+button.photo-card {
+  appearance: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.35);
+}
+.play-mark {
+  display: inline-block;
+  margin-left: 0.5rem;
+  border: 1px solid var(--color-primary);
+  padding: 0.05rem 0.4rem;
+  font-size: 0.75rem;
+}
+
+#community {
+  align-items: flex-start;
+  padding-top: 5rem;
+}
+#community .section-title { margin-bottom: 0.4rem; }
+#community .subsection-title { margin-bottom: 1.2rem; }
+
+@media (max-width: 900px) {
+  .hero-branding { flex-direction: column; text-align: center; }
+  .ai-work-showcase { grid-template-columns: 1fr 1fr; }
+  #depth-rail { display: none; }
+  .avatar { width: 140px; height: 180px; }
+}
+
 @media print {
   #webgl-canvas,
   #custom-cursor,

@@ -25,38 +25,60 @@ const CONFIG = {
 // PHOTO EVENT MAPPING
 // ============================================
 
-const PHOTO_EVENTS = {
-  '胆小鬼之夜': [
-    '67ce0e4d3195844f97d252b67b712747',
-    '3733204327204f11b8cda22c31fceb98',
-    'b712c5c9c4c93b4754fb766e0ad924de'
-  ],
-  '非正式客厅音乐会': [
-    '026364834b2d84fcf8f6cb8f1646bfc8',
-    '4c9747e4a51714d9139a4eda114025e9',
-    '50db9dcedb3426367ece6424dec653bd'
-  ],
-  '紫定不凡': [
-    '13cbd61bd88e0f0d613a2bc19a461fe4',
-    '06682a9131301860049b5a9c46430993',
-    'ea1846fec5de6ac97911ebebf99d9a5e'
-  ],
-  '午后清茶雅集': [
-    '089c55f21e75469362b341e7379e0667',
-    '179dc240d900c83a37d30bab82ce397d',
-    '1ae7279dc06fe4588100ab120d521674'
-  ],
-  '拼图桌游欢聚夜': [
-    '346e08d383d606369bd6d500ca1f2984',
-    'ad51df84146755723ced0a9983ce98bf',
-    'c169c50bc06d8908f6a6b985cc870ef4'
-  ],
-  '阅见集体留影': [
-    'd39282fcdd9378e9dfd65a863a8929c2',
-    'ee0e896cf3dbfde0e1403a121008016b',
-    '0219a19af7c94fc81231aa221c532f6d'
-  ]
-};
+// Sorted by looking at each photo. Names marked 自拟 are not in the brief.
+const PHOTO_EVENTS = [
+  {
+    name: '胆小鬼之夜',
+    note: '观影',
+    photos: [
+      '3733204327204f11b8cda22c31fceb98',
+      'ee0e896cf3dbfde0e1403a121008016b',
+      '179dc240d900c83a37d30bab82ce397d',
+      '06682a9131301860049b5a9c46430993',
+    ],
+  },
+  {
+    name: '非正式客厅音乐会',
+    note: '客厅里的音乐会',
+    video: true,
+  },
+  {
+    name: '紫定不凡',
+    note: 'MBTI 紫人局',
+    photos: [
+      '67ce0e4d3195844f97d252b67b712747',
+      '026364834b2d84fcf8f6cb8f1646bfc8',
+    ],
+  },
+  {
+    name: '三口入定',
+    note: '品茶局',
+    photos: [
+      '13cbd61bd88e0f0d613a2bc19a461fe4',
+      'd39282fcdd9378e9dfd65a863a8929c2',
+      '50db9dcedb3426367ece6424dec653bd',
+      '346e08d383d606369bd6d500ca1f2984',
+      'b712c5c9c4c93b4754fb766e0ad924de',
+      '1ae7279dc06fe4588100ab120d521674',
+      'ad51df84146755723ced0a9983ce98bf',
+      '0219a19af7c94fc81231aa221c532f6d',
+    ],
+  },
+  {
+    name: '今晚必须拼完',
+    note: '拼图桌游',
+    photos: ['ea1846fec5de6ac97911ebebf99d9a5e'],
+  },
+  {
+    name: '合影税已缴',
+    note: '大合影',
+    photos: [
+      '4c9747e4a51714d9139a4eda114025e9',
+      'c169c50bc06d8908f6a6b985cc870ef4',
+      '089c55f21e75469362b341e7379e0667',
+    ],
+  },
+];
 
 // WebGL Detection
 function detectWebGL() {
@@ -145,22 +167,21 @@ class CustomCursor {
     // Draw trail (contour dots fading)
     this.ctx.clearRect(0, 0, this.trailCanvas.width, this.trailCanvas.height);
     
-    this.trail.forEach((point, index) => {
-      point.life -= 0.05;
+    this.trail.forEach((point) => {
+      point.life -= 0.045;
       
       if (point.life > 0) {
-        const size = 4 * point.life;
-        this.ctx.fillStyle = `rgba(208, 255, 0, ${point.life * 0.6})`;
+        const size = 7 * point.life;
+        this.ctx.save();
+        this.ctx.translate(point.x, point.y);
+        this.ctx.rotate(point.life * 4);
+        this.ctx.fillStyle = `rgba(208, 255, 0, ${point.life * 0.75})`;
         this.ctx.beginPath();
-        this.ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+        this.ctx.ellipse(0, 0, size, size * 0.45, 0, 0, Math.PI * 2);
         this.ctx.fill();
-        
-        // Draw contour ring
-        this.ctx.strokeStyle = `rgba(208, 255, 0, ${point.life * 0.3})`;
-        this.ctx.lineWidth = 1;
-        this.ctx.beginPath();
-        this.ctx.arc(point.x, point.y, size + 4, 0, Math.PI * 2);
+        this.ctx.strokeStyle = `rgba(208, 255, 0, ${point.life * 0.35})`;
         this.ctx.stroke();
+        this.ctx.restore();
       }
     });
     
@@ -222,7 +243,7 @@ class ThreeScene {
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setClearColor(0x0a0a08, 0.3);
+    this.renderer.setClearColor(0x000000, 0);
   }
 
   createTerrain() {
@@ -232,9 +253,10 @@ class ThreeScene {
       wireframe: false,
       flatShading: true,
       transparent: true,
-      opacity: 0.6,
+      opacity: 0.85,
     });
 
+    this.terrainMat = material;
     this.terrain = new THREE.Mesh(geometry, material);
     this.terrain.rotation.x = -Math.PI / 2;
     this.terrain.position.y = -8;
@@ -404,9 +426,39 @@ class ThreeScene {
       positions.needsUpdate = true;
     }
 
+    // Strata palette: surface grass → soil → bedrock
+    const strata = [
+      { t: 0, terrain: 0x4a7c59, fog: 0x87ceeb },
+      { t: 0.22, terrain: 0x8b7355, fog: 0x6b5444 },
+      { t: 0.45, terrain: 0x5b4434, fog: 0x3a2a22 },
+      { t: 0.7, terrain: 0x2a1f1a, fog: 0x1a1410 },
+      { t: 1, terrain: 0x14110e, fog: 0x0a0a08 },
+    ];
+    let a = strata[0];
+    let b = strata[strata.length - 1];
+    for (let i = 0; i < strata.length - 1; i++) {
+      if (scrollProgress >= strata[i].t && scrollProgress <= strata[i + 1].t) {
+        a = strata[i];
+        b = strata[i + 1];
+        break;
+      }
+    }
+    const span = Math.max(0.0001, b.t - a.t);
+    const k = Math.min(1, Math.max(0, (scrollProgress - a.t) / span));
+    if (this.terrainMat) {
+      const c1 = new THREE.Color(a.terrain);
+      const c2 = new THREE.Color(b.terrain);
+      this.terrainMat.color.copy(c1).lerp(c2, k);
+    }
+    if (this.scene.fog) {
+      const f1 = new THREE.Color(a.fog);
+      const f2 = new THREE.Color(b.fog);
+      this.scene.fog.color.copy(f1).lerp(f2, k);
+    }
+
     // Camera dive through strata based on scroll
-    const targetY = 15 - scrollProgress * 60;
-    const targetZ = 25 - scrollProgress * 40;
+    const targetY = 15 - scrollProgress * 70;
+    const targetZ = 25 - scrollProgress * 35;
     const targetX = this.mousePos.x * 3;
     
     this.camera.position.y += (targetY - this.camera.position.y) * 0.05;
@@ -459,43 +511,61 @@ class PhotoGallery {
   }
 
   loadPhotos() {
-    // Build photo array from events
-    for (const [eventName, photoIds] of Object.entries(PHOTO_EVENTS)) {
-      photoIds.forEach(id => {
-        this.photos.push({
+    PHOTO_EVENTS.forEach((event) => {
+      const block = document.createElement('section');
+      block.className = 'event-block';
+      const start = this.photos.length;
+
+      const head = document.createElement('h4');
+      head.className = 'event-heading';
+      head.innerHTML = `${event.name}<small>${event.note}</small>`;
+      block.appendChild(head);
+
+      const row = document.createElement('div');
+      row.className = 'event-row';
+
+      (event.photos || []).forEach((id) => {
+        const photo = {
           id,
-          event: eventName,
+          event: event.name,
           src: `/assets/photos/${id}.webp`,
-          type: 'image'
-        });
+          groupStart: start,
+        };
+        const index = this.photos.length;
+        this.photos.push(photo);
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'photo-card';
+        card.innerHTML = `
+          <img src="${photo.src}" alt="${event.name}" loading="lazy">
+          <div class="photo-overlay"><span class="event-name">${event.name}</span></div>
+        `;
+        card.addEventListener('click', () => this.openModal(index));
+        row.appendChild(card);
       });
-    }
 
-    // Render photo cards
-    this.photos.forEach((photo, index) => {
-      const card = document.createElement('div');
-      card.className = 'photo-card';
-      card.innerHTML = `
-        <img src="${photo.src}" alt="${photo.event}" loading="lazy">
-        <div class="photo-overlay">
-          <span class="event-name">${photo.event}</span>
-        </div>
-      `;
-      card.addEventListener('click', () => this.openModal(index));
-      this.container.appendChild(card);
+      if (event.video) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'photo-card video-card';
+        card.innerHTML = `
+          <img src="/assets/video/poster.webp" alt="${event.name}">
+          <div class="photo-overlay"><span class="event-name">${event.name}</span><span class="play-mark">播放</span></div>
+        `;
+        card.addEventListener('click', () => this.openVideoModal(event.name));
+        row.appendChild(card);
+      }
+
+      const groupEnd = this.photos.length - 1;
+      for (let i = start; i < this.photos.length; i++) {
+        this.photos[i].groupStart = start;
+        this.photos[i].groupEnd = groupEnd;
+      }
+
+      block.appendChild(row);
+      this.container.appendChild(block);
     });
-
-    // Add video card
-    const videoCard = document.createElement('div');
-    videoCard.className = 'photo-card';
-    videoCard.innerHTML = `
-      <video src="/assets/video/event.mp4" muted loop playsinline></video>
-      <div class="photo-overlay">
-        <span class="event-name">活动精彩瞬间</span>
-      </div>
-    `;
-    videoCard.addEventListener('click', () => this.openVideoModal());
-    this.container.appendChild(videoCard);
   }
 
   setupModal() {
@@ -530,9 +600,9 @@ class PhotoGallery {
     document.body.style.overflow = 'hidden';
   }
 
-  openVideoModal() {
+  openVideoModal(title = '非正式客厅音乐会') {
     this.modalVideo.src = '/assets/video/event.mp4';
-    this.modalCaption.textContent = '活动精彩瞬间';
+    this.modalCaption.textContent = title;
     
     this.modalVideo.classList.add('active');
     this.modalImage.classList.remove('active');
@@ -554,12 +624,11 @@ class PhotoGallery {
 
   navigate(direction) {
     if (this.modalVideo.classList.contains('active')) return;
-    
-    this.currentIndex += direction;
-    if (this.currentIndex < 0) this.currentIndex = this.photos.length - 1;
-    if (this.currentIndex >= this.photos.length) this.currentIndex = 0;
-    
-    this.openModal(this.currentIndex);
+    const photo = this.photos[this.currentIndex];
+    let next = this.currentIndex + direction;
+    if (next < photo.groupStart) next = photo.groupEnd;
+    if (next > photo.groupEnd) next = photo.groupStart;
+    this.openModal(next);
   }
 }
 
@@ -580,6 +649,29 @@ class ScrollManager {
     this.setupIntersectionObserver();
     this.setupKeyboardNavigation();
     this.setupSmoothScroll();
+    this.syncScreen = () => {
+      let best = 0;
+      let bestVis = 0;
+      this.screens.forEach((screen, i) => {
+        const r = screen.getBoundingClientRect();
+        const vis = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+        if (vis > bestVis) {
+          bestVis = vis;
+          best = i;
+        }
+      });
+      this.currentScreen = best;
+      const layer = this.screens[best]?.dataset.layer || '';
+      const depth = layer === 'surface' ? 'surface'
+        : layer === 'underground' ? 'underground'
+        : layer.includes('bedrock') ? 'bedrock'
+        : 'soil';
+      document.querySelectorAll('#depth-rail span').forEach((el) => {
+        el.classList.toggle('active', el.dataset.depth === depth);
+      });
+    };
+    window.addEventListener('scroll', () => this.syncScreen(), { passive: true });
+    this.syncScreen();
   }
 
   setupIntersectionObserver() {
@@ -588,10 +680,22 @@ class ScrollManager {
       rootMargin: '0px',
     };
 
+    const depthOf = (screen) => {
+      const layer = screen.dataset.layer || '';
+      if (layer === 'surface') return 'surface';
+      if (layer === 'underground') return 'underground';
+      if (layer.includes('bedrock')) return 'bedrock';
+      return 'soil';
+    };
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           this.currentScreen = Array.from(this.screens).indexOf(entry.target);
+          const depth = depthOf(entry.target);
+          document.querySelectorAll('#depth-rail span').forEach((el) => {
+            el.classList.toggle('active', el.dataset.depth === depth);
+          });
         }
       });
     }, options);
@@ -630,18 +734,26 @@ class ScrollManager {
 
   setupSmoothScroll() {
     let lastScrollTime = 0;
-    const scrollDelay = 1000;
+    const scrollDelay = 700;
 
     window.addEventListener('wheel', (e) => {
-      const now = Date.now();
-      if (now - lastScrollTime < scrollDelay) return;
+      if (document.getElementById('photo-modal').classList.contains('active')) return;
+      this.syncScreen();
+      const screen = this.screens[this.currentScreen];
+      if (!screen) return;
+      const rect = screen.getBoundingClientRect();
+      const goingDown = e.deltaY > 0;
+      const atBottom = rect.bottom <= window.innerHeight + 24;
+      const atTop = rect.top >= -24;
+      if (goingDown && !atBottom) return;
+      if (!goingDown && !atTop) return;
 
-      if (Math.abs(e.deltaY) > 50) {
-        lastScrollTime = now;
-        const direction = e.deltaY > 0 ? 1 : -1;
-        this.scrollToScreen(this.currentScreen + direction);
-      }
-    }, { passive: true });
+      const now = Date.now();
+      if (now - lastScrollTime < scrollDelay || Math.abs(e.deltaY) < 40) return;
+      lastScrollTime = now;
+      e.preventDefault();
+      this.scrollToScreen(this.currentScreen + (goingDown ? 1 : -1));
+    }, { passive: false });
   }
 
   scrollToScreen(index) {
