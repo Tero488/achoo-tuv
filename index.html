@@ -4,40 +4,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>啊湫 TuV — WaytoAGI AI 切磋大会 2026</title>
-  <meta name="description" content="啊湫个人演讲网站 — 景观设计×AI科幻">
+  <meta name="description" content="啊湫个人演讲网站 — 景观设计 × AI">
+  <meta name="theme-color" content="#f3d7a4">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;1,9..144,460&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
   <div id="app">
-    <!-- Custom cursor with trail -->
     <div id="custom-cursor"></div>
     <canvas id="cursor-trail"></canvas>
 
-    <!-- 3D Canvas for terrain and hero -->
     <canvas id="webgl-canvas"></canvas>
-    <div class="grain" aria-hidden="true"></div>
-    <div class="vignette" aria-hidden="true"></div>
+
+    <div class="sheet-frame" aria-hidden="true">
+      <div class="sheet-border"></div>
+      <div class="north">
+        <svg viewBox="0 0 48 64" width="36" height="48">
+          <path d="M24 4 L30 32 H24 V60 H22 V32 H18 Z" fill="#1c2418"/>
+          <path d="M24 4 L18 32 H24 Z" fill="#d6ee6a"/>
+          <circle cx="24" cy="32" r="2" fill="#1c2418"/>
+        </svg>
+        <span>N</span>
+      </div>
+      <div class="scalebar">
+        <span>0</span><i></i><span>5</span><i class="alt"></i><span>10 m</span>
+        <em>NTS</em>
+      </div>
+      <div class="titleblock">
+        <b>啊湫 / TuV</b>
+        <span>LANDSCAPE × AI</span>
+        <span>SECTION A–A′</span>
+      </div>
+      <div class="grid-refs refs-x"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+      <div class="grid-refs refs-y"><span>1</span><span>2</span><span>3</span></div>
+    </div>
 
     <aside id="depth-rail" aria-hidden="true">
-      <span data-depth="surface">地表</span>
-      <span data-depth="soil">土层</span>
-      <span data-depth="underground">地下</span>
-      <span data-depth="bedrock">基岩</span>
+      <span data-depth="surface">+18.0 天空</span>
+      <span data-depth="soil">+6.4 表土</span>
+      <span data-depth="roots">−1.8 根系</span>
+      <span data-depth="clay">−4.0 黏土</span>
+      <span data-depth="bedrock">−9.6 岩层</span>
     </aside>
-    
-    <!-- Scroll Container with strata layers -->
+
     <div id="scroll-container">
-      
-      <!-- Layer 1: Surface / Opening -->
+
       <section id="opening" class="screen layer-surface" data-layer="surface">
-        <div class="strata-transition grass"></div>
         <div class="content">
-          <p class="stratum-kicker">CHAPTER 00 — SURFACE</p>
+          <p class="leader"><i></i><span>FIG. 01 — 清晨场地</span></p>
           <div class="hero-branding">
-            <img class="avatar" src="/assets/portfolio/crops/avatar.webp" alt="啊湫">
+            <figure class="avatar-frame">
+              <img class="avatar" src="/assets/portfolio/crops/avatar.webp" alt="啊湫">
+              <figcaption>肖像 · 啊湫</figcaption>
+            </figure>
             <div>
               <h1 class="display-title">啊湫 <span>TuV</span></h1>
               <div class="tags">
@@ -45,52 +66,43 @@
                 <span class="tag">#大学生创业者</span>
                 <span class="tag">#不懂代码的程序猿</span>
               </div>
+              <ul class="swatches" aria-hidden="true">
+                <li><b style="background:#6e8f45"></b>草本</li>
+                <li><b style="background:#c4a15a"></b>表土</li>
+                <li><b style="background:#c46a45"></b>黏土</li>
+                <li><b style="background:#7f9ea0"></b>荫</li>
+              </ul>
             </div>
           </div>
         </div>
-        <div class="scroll-hint">
-          <span>向下探索</span>
-          <div class="scroll-arrow"></div>
-        </div>
-        <div class="contour-lines"></div>
+        <div class="scroll-hint"><span>沿剖面下行</span></div>
       </section>
 
-      <!-- Layer 2: Soil Layer 1 / Identity: 应届毕业大学生 -->
       <section id="identity-student" class="screen layer-soil-1" data-layer="soil1">
-        <div class="strata-transition soil-1"></div>
         <div class="content">
-          <div class="layer-label">01</div>
-          <p class="stratum-kicker">CHAPTER 01 — TOPSOIL</p>
+          <p class="leader"><i></i><span>SECTION A–A′ — TOPSOIL</span></p>
           <h2 class="section-title">应届毕业大学生</h2>
           <div class="identity-content">
             <p class="identity-desc">2026 年毕业于湖南涉外经济学院</p>
             <p class="identity-desc">环境 / 园林景观设计专业</p>
           </div>
         </div>
-        <div class="contour-lines"></div>
       </section>
 
-      <!-- Layer 3: Soil Layer 2 / Identity: 创业者 -->
       <section id="identity-entrepreneur" class="screen layer-soil-2" data-layer="soil2">
-        <div class="strata-transition soil-2"></div>
         <div class="content">
-          <div class="layer-label">02</div>
-          <p class="stratum-kicker">CHAPTER 02 — SUBSOIL</p>
+          <p class="leader"><i></i><span>SECTION A–A′ — SUBSOIL</span></p>
           <h2 class="section-title">创业者</h2>
           <div class="identity-content">
             <p class="identity-desc">22 岁，在长沙创业</p>
             <p class="identity-desc">运营阅方咖啡（茶咖店）</p>
           </div>
         </div>
-        <div class="contour-lines"></div>
       </section>
 
-      <!-- Layer 4: Soil Layer 3 / Identity: AI 深度使用者 -->
       <section id="identity-ai-user" class="screen layer-soil-3" data-layer="soil3">
-        <div class="strata-transition soil-3"></div>
-        <div class="content">
-          <div class="layer-label">03</div>
-          <p class="stratum-kicker">CHAPTER 03 — ROOTS</p>
+        <div class="content wide">
+          <p class="leader"><i></i><span>PLANTING PLAN — ROOTS</span></p>
           <h2 class="section-title">AI 深度使用者</h2>
           <div class="identity-content">
             <p class="identity-desc">AI 电影级网页交互设计 · AI Agent / Vibe Coding 玩家 · 飞书多维表格重度用户</p>
@@ -98,66 +110,56 @@
             <div class="ai-work-showcase">
               <div class="ai-work-item">
                 <img src="/assets/portfolio/crops/web-quietlab.webp" alt="AI 网页作品 Quietlab" loading="lazy">
-                <span class="ai-work-label">AI 网页 · Quietlab</span>
+                <span class="ai-work-label">FIG. 03a · Quietlab</span>
               </div>
               <div class="ai-work-item">
                 <img src="/assets/portfolio/crops/web-aetherion.webp" alt="AI 网页作品 Aetheron" loading="lazy">
-                <span class="ai-work-label">AI 网页 · Aetheron</span>
+                <span class="ai-work-label">FIG. 03b · Aetheron</span>
               </div>
               <div class="ai-work-item">
                 <img src="/assets/portfolio/crops/web-nature.webp" alt="AI 网页作品 Measure Nature" loading="lazy">
-                <span class="ai-work-label">AI 网页 · Measure Nature</span>
+                <span class="ai-work-label">FIG. 03c · Measure Nature</span>
               </div>
               <div class="ai-work-item">
                 <img src="/assets/portfolio/crops/yingshi.webp" alt="影视飓风风格小红书数据看板" loading="lazy">
-                <span class="ai-work-label">影视飓风风格 · 小红书看板</span>
+                <span class="ai-work-label">FIG. 03d · 小红书看板</span>
               </div>
               <div class="ai-work-item wide">
                 <img src="/assets/portfolio/crops/feishu.webp" alt="飞书多维表格" loading="lazy">
-                <span class="ai-work-label">飞书多维表格</span>
+                <span class="ai-work-label">FIG. 03e · 飞书多维表格</span>
               </div>
             </div>
           </div>
         </div>
-        <div class="contour-lines"></div>
       </section>
 
-      <!-- Layer 5: Soil Layer 4 / Identity: 人才会客厅主理人 -->
       <section id="identity-host" class="screen layer-soil-4" data-layer="soil4">
-        <div class="strata-transition soil-4"></div>
         <div class="content">
-          <div class="layer-label">04</div>
-          <p class="stratum-kicker">CHAPTER 04 — HUMUS</p>
+          <p class="leader"><i></i><span>SECTION B–B′ — HUMUS</span></p>
           <h2 class="section-title">人才会客厅主理人</h2>
           <div class="identity-content">
             <p class="identity-desc">长沙人才会客厅（湖南国际商务中心）</p>
             <p class="identity-desc">阅方运营团队运营主理人</p>
           </div>
         </div>
-        <div class="contour-lines"></div>
       </section>
 
-      <!-- Layer 6: Underground / 阅见社群 -->
       <section id="community" class="screen layer-underground" data-layer="underground">
-        <div class="strata-transition underground"></div>
-        <div class="content">
-          <div class="layer-label">05</div>
-          <p class="stratum-kicker">CHAPTER 05 — UNDERGROUND</p>
-          <h2 class="section-title">阅见社群</h2>
-          <h3 class="subsection-title">一个把吃喝玩乐带进来的青年兴趣社群</h3>
-          <div class="photo-gallery" id="photoGallery">
-            <!-- Photos will be loaded dynamically -->
+        <div class="community-sticky">
+          <canvas id="event-canvas"></canvas>
+          <div class="community-copy">
+            <p class="leader"><i></i><span>PLATE 05 — 阅见社群</span></p>
+            <p class="plate-title">阅见社群</p>
+            <p class="identity-desc">一个把吃喝玩乐带进来的青年兴趣社群</p>
+            <ol class="event-index" id="eventIndex"></ol>
           </div>
+          <div class="event-fallback" id="eventFallback"></div>
         </div>
-        <div class="contour-lines"></div>
       </section>
 
-      <!-- Layer 7: Bedrock / OPC 创新社区 -->
       <section id="opc-vision" class="screen layer-bedrock" data-layer="bedrock">
-        <div class="strata-transition bedrock"></div>
         <div class="content">
-          <div class="layer-label">06</div>
-          <p class="stratum-kicker">CHAPTER 06 — BEDROCK</p>
+          <p class="leader"><i></i><span>DATUM — BEDROCK · 2027</span></p>
           <h2 class="section-title">OPC 创新社区</h2>
           <div class="vision-content">
             <h3 class="vision-headline">2027</h3>
@@ -168,14 +170,12 @@
             </div>
           </div>
         </div>
-        <div class="contour-lines"></div>
       </section>
 
-      <!-- Layer 8: Deep Bedrock / Closing -->
       <section id="closing" class="screen layer-deep-bedrock" data-layer="deep-bedrock">
         <div class="particle-burst" id="particleBurst"></div>
         <div class="content">
-          <p class="stratum-kicker">END — CONTACT</p>
+          <p class="leader"><i></i><span>SHEET END — CONTACT</span></p>
           <h2 class="closing-title">参与方式</h2>
           <div class="closing-content">
             <div class="qr-codes">
@@ -192,42 +192,36 @@
                 <p>加入社群</p>
               </div>
             </div>
-            
             <div class="email-contact">
-              <span class="email-label">Email:</span>
+              <span class="email-label">Email</span>
               <a href="mailto:tan490050@gmail.com" class="email-link">tan490050@gmail.com</a>
             </div>
-
             <div class="thank-you">
               <p>感谢观看</p>
               <p class="event-info">WaytoAGI AI 切磋大会 2026</p>
             </div>
           </div>
         </div>
-        <div class="contour-lines"></div>
       </section>
 
     </div>
 
-    <!-- Modal for photo gallery -->
     <div id="photo-modal" class="modal">
       <button class="modal-close" aria-label="关闭">&times;</button>
       <button class="modal-nav modal-prev" aria-label="上一张">&larr;</button>
       <button class="modal-nav modal-next" aria-label="下一张">&rarr;</button>
       <div class="modal-content">
-        <img class="modal-image" src="" alt="">
-        <video class="modal-video" src="" controls></video>
+        <img class="modal-image" alt="">
+        <video class="modal-video" controls playsinline></video>
         <div class="modal-caption"></div>
       </div>
     </div>
 
-    <!-- Loading screen -->
     <div id="loading-screen">
       <div class="loader">
-        <div class="loader-text">TU V</div>
-        <div class="loader-bar">
-          <div class="loader-progress"></div>
-        </div>
+        <div class="loader-kicker">SECTION A–A′</div>
+        <div class="loader-text">TuV</div>
+        <div class="loader-bar"><div class="loader-progress"></div></div>
       </div>
     </div>
   </div>
