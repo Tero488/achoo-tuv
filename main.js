@@ -97,7 +97,7 @@ function applyCard(card, dt, snap) {
   el.style.zIndex = String(1000 + Math.round(val.z));
   el.style.transform = `translate3d(${val.x}px, ${val.y}px, ${val.z}px) translate(-50%, -50%) rotateX(${val.rx}deg) rotateY(${val.ry}deg) rotateZ(${val.rz}deg)`;
   card.ghost.style.transform = `translate3d(${val.ghost}px, 0, 0)`;
-  card.ghost.style.opacity = Math.abs(val.ghost) > 2 ? '0.35' : '0';
+  card.ghost.style.opacity = Math.abs(val.ghost) > 2 ? String(Math.min(0.62, Math.abs(val.ghost) / 48)) : '0';
   el.style.pointerEvents = val.opacity < 0.15 || val.w < 24 ? 'none' : 'auto';
 }
 
@@ -110,47 +110,55 @@ const hidden = (x = 0, y = 0) => ({
 });
 
 function heroPose(i, n, time, progress) {
-  const count = Math.round(9 + progress * 21);
+  const count = Math.round(16 + progress * 16);
   if (i >= count) return hidden();
-  const a = (i / count) * Math.PI * 2 + time * 0.42;
-  const ringX = 390 + progress * 360;
-  const ringY = 250 + progress * 180;
+  const a = (i / count) * Math.PI * 2 + time * 0.62;
+  const ringX = 500 + progress * 380;
+  const ringY = 330 + progress * 200;
   const x = Math.sin(a) * ringX;
   const y = Math.cos(a) * ringY;
-  const z = Math.cos(a) * 70;
-  const moving = Math.abs(Math.sin(a));
+  const z = Math.cos(a) * 50;
+  const moving = Math.abs(Math.cos(a));
+  const streak = moving > 0.38;
   return {
     x,
     y,
     z,
-    rx: Math.cos(a) * 8,
-    ry: Math.sin(a) * -18,
-    rz: Math.sin(a) * 14,
-    w: 150,
-    h: 214,
-    blur: moving > 0.72 ? (moving - 0.72) * 22 : 0,
-    radius: 6,
+    rx: Math.cos(a) * 7,
+    ry: Math.sin(a) * -12,
+    rz: Math.sin(a) * 16,
+    w: 172,
+    h: 236,
+    blur: streak ? 4 + (moving - 0.38) * 22 : 0,
+    radius: 5,
     opacity: 1,
-    ghost: moving > 0.72 ? Math.cos(a) * 20 : 0,
+    ghost: streak ? Math.cos(a) * (26 + moving * 34) : 0,
   };
 }
 
+function stageBox() {
+  const r = commStage.getBoundingClientRect();
+  return { w: r.width || 720, h: r.height || 900 };
+}
+
 function layoutPose(name, i, n, time) {
-  const a = (i / 16) * Math.PI * 2 + time * 0.35;
+  const box = stageBox();
   if (name === 'carousels') {
-    if (i >= 12) return hidden(0, 560);
-    const t = (i / 12) * Math.PI * 2 + time * 0.32;
+    const nArc = 9;
+    if (i >= nArc) return hidden(0, 640);
+    const u = fract(i / nArc + time * 0.04);
+    const arc = u - 0.5;
     return {
-      x: Math.sin(t) * 360,
-      y: 10 + Math.cos(t) * 24,
-      z: Math.cos(t) * 210,
-      rx: 10,
-      ry: Math.sin(t) * -58,
-      rz: 0,
-      w: 132,
-      h: 198,
-      blur: Math.abs(Math.sin(t)) > 0.92 ? 2 : 0,
-      radius: 8,
+      x: arc * box.w * 0.86,
+      y: arc * arc * 560 - 90,
+      z: 100 - Math.abs(arc) * 40,
+      rx: 0,
+      ry: arc * 14,
+      rz: arc * -26,
+      w: 158,
+      h: 214,
+      blur: 0,
+      radius: 6,
       opacity: 1,
       ghost: 0,
     };
@@ -171,12 +179,26 @@ function layoutPose(name, i, n, time) {
   }
   if (name === 'rolls') {
     if (i >= 4) return hidden((i % 2 ? 1 : -1) * 900, (rand(i, 3) - 0.5) * 400);
-    const span = 360;
-    const y = ((time * 120 + i * span) % (span * 4)) - span * 1.65;
+    const cardH = Math.round(Math.min(box.h * 0.34, 300));
+    const cardW = Math.round(Math.min(box.w * 0.78, cardH * 1.72));
+    const pitch = cardH + 20;
+    const off = box.h / 2 + cardH / 2 + 24;
+    const period = 3.2;
+    const phase = time / period;
+    const step = Math.floor(phase);
+    const local = phase - step;
+    const u = local > 0.64 ? (local - 0.64) / 0.36 : 0;
+    const ease = u * u * (3 - 2 * u);
+    const slot = ((i - (step % 4)) % 4 + 4) % 4;
+    let y;
+    if (slot === 0) y = -pitch / 2 - ease * pitch;
+    else if (slot === 1) y = pitch / 2 - ease * pitch;
+    else if (slot === 2) y = off - ease * (off - pitch / 2);
+    else y = -off - ease * pitch;
     return {
-      x: 20, y, z: 30,
+      x: box.w * 0.04, y, z: 40 - slot,
       rx: 0, ry: 0, rz: 0,
-      w: 560, h: 340, blur: 0, radius: 24,
+      w: cardW, h: cardH, blur: 0, radius: 24,
       opacity: 1, ghost: 0,
     };
   }
@@ -184,19 +206,22 @@ function layoutPose(name, i, n, time) {
     const sx = rand(i, 1);
     const sy = rand(i, 2);
     const sz = rand(i, 3);
-    const cluster = i < 9;
-    const drift = Math.sin(time * 0.35 + i) * 8;
+    const cluster = i < 8;
+    const drift = Math.sin(time * 0.28 + i) * 5;
+    const far = !cluster;
+    const speck = far && i % 5 !== 0;
+    const w = cluster ? 96 + sx * 64 : speck ? 9 + sz * 16 : 26 + sz * 22;
     return {
-      x: (cluster ? (sx - 0.5) * 300 : (sx - 0.5) * 860) + drift,
-      y: cluster ? (sy - 0.5) * 340 : (sy - 0.5) * 740,
-      z: cluster ? 80 + sz * 40 : -sz * 220,
-      rx: (sy - 0.5) * 8,
-      ry: (sx - 0.5) * 10,
-      rz: (sx - 0.5) * (cluster ? 8 : 22),
-      w: cluster ? 132 + sx * 80 : 22 + sz * 34,
-      h: cluster ? 176 + sy * 90 : 32 + sz * 46,
-      blur: cluster ? 0 : 8,
-      radius: cluster ? 8 : 3,
+      x: (cluster ? (sx - 0.42) * box.w * 0.28 : (-1.05 + sx * 1.52) * box.w) + drift,
+      y: cluster ? (sy - 0.5) * box.h * 0.38 : (sy - 0.5) * box.h * 0.94,
+      z: cluster ? 160 + sz * 30 : -40 - sz * 260,
+      rx: (sy - 0.5) * 6,
+      ry: (sx - 0.5) * 8,
+      rz: (sx - 0.5) * (cluster ? 7 : 18),
+      w,
+      h: w * (cluster ? 1.32 : 1.38),
+      blur: cluster ? 0 : speck ? 3 + sz * 4 : 2,
+      radius: cluster ? 7 : 2,
       opacity: 1,
       ghost: 0,
     };
@@ -222,42 +247,27 @@ function layoutPose(name, i, n, time) {
       ghost: 0,
     };
   }
-  // trails — 10 cards on a moving S
-  if (i >= 10) return hidden(800, (rand(i, 4) - 0.5) * 500);
-  const t = fract(i / 10 + time * 0.12);
-  const p = trailPoint(t);
-  const ang = Math.atan2(p.dy, p.dx);
+  if (i >= 12) return hidden(box.w, (rand(i, 4) - 0.5) * box.h);
+  const t = fract(i / 12 + time * 0.045);
+  const x = (-0.42 + t * 1.05) * box.w;
+  const y = Math.sin(t * Math.PI * 2) * box.h * 0.3;
+  const near = 1 - t;
   return {
-    x: p.x, y: p.y, z: (0.5 - t) * 80,
-    rx: 0, ry: 0, rz: ang * (180 / Math.PI) * 0.15,
-    w: 150 - t * 30, h: 210 - t * 40,
-    blur: t > 0.75 ? 3 : 0, radius: 8, opacity: 1, ghost: 0,
+    x, y, z: near * 160,
+    rx: 0, ry: 0, rz: Math.cos(t * Math.PI * 2) * 8,
+    w: 96 + near * 150,
+    h: 132 + near * 188,
+    blur: t > 0.86 ? 3 : 0,
+    radius: 8,
+    opacity: 1,
+    ghost: 0,
   };
-}
-
-function trailPoint(t) {
-  const segs = [
-    [{ x: -180, y: 40 }, { x: -40, y: 150 }, { x: 180, y: 120 }, { x: 220, y: -20 }],
-    [{ x: 220, y: -20 }, { x: 260, y: -140 }, { x: 80, y: -200 }, { x: -60, y: -80 }],
-  ];
-  const u = t < 0.5 ? t * 2 : (t - 0.5) * 2;
-  const s = segs[t < 0.5 ? 0 : 1];
-  const c = (p, q, r, w, k) => {
-    const a = 1 - k;
-    return a * a * a * p + 3 * a * a * k * q + 3 * a * k * k * r + k * k * k * w;
-  };
-  const x = c(s[0].x, s[1].x, s[2].x, s[3].x, u);
-  const y = c(s[0].y, s[1].y, s[2].y, s[3].y, u);
-  const u2 = Math.min(1, u + 0.02);
-  const dx = c(s[0].x, s[1].x, s[2].x, s[3].x, u2) - x;
-  const dy = c(s[0].y, s[1].y, s[2].y, s[3].y, u2) - y;
-  return { x, y, dx, dy };
 }
 
 const heroStage = document.getElementById('hero-stage');
 const commStage = document.getElementById('community-stage');
 const HERO_N = 32;
-const COMM_N = 42;
+const COMM_N = 84;
 
 const heroCards = Array.from({ length: HERO_N }, (_, i) => makeCard(heroStage, srcOf(PHOTOS[i % PHOTOS.length]), false));
 const commCards = Array.from({ length: COMM_N }, (_, i) => {
@@ -418,16 +428,16 @@ function splitLines() {
       const s = document.createElement('span');
       s.textContent = ch;
       s.style.display = 'inline-block';
-      s.style.filter = 'blur(10px)';
+      s.style.filter = 'blur(18px)';
       s.style.opacity = '0';
       el.append(s);
       const fromRight = chars.length - 1 - i;
       gsap.to(s, {
         opacity: 1,
         filter: 'blur(0px)',
-        duration: 0.45,
-        delay: 0.35 + fromRight * 0.045,
-        ease: 'power2.out',
+        duration: 0.62,
+        delay: 0.12 + fromRight * 0.058,
+        ease: 'power3.out',
       });
     });
   });
