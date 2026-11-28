@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>谭金锋 TuV — WaytoAGI AI 切磋大会 2026</title>
+  <meta name="description" content="谭金锋个人演讲网站 — AI颜值控 / 大学生创业者 / 不懂代码的程序猿">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Archivo+Black&family=Anton&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Custom cursor -->
+    <div id="custom-cursor"></div>
+    <div id="cursor-trail"></div>
+
+    <!-- 3D Canvas Background -->
+    <canvas id="webgl-canvas"></canvas>
+    
+    <!-- Scroll Container -->
+    <div id="scroll-container">
+      
+      <!-- Section 1: Opening -->
+      <section id="opening" class="screen" data-screen="1">
+        <div class="content">
+          <div class="hero-text">
+            <h1 class="display-title">TAN JINFENG</h1>
+            <h2 class="chinese-name">谭金锋 / 啊湫</h2>
+            <div class="tags">
+              <span class="tag">#AI颜值控</span>
+              <span class="tag">#大学生创业者</span>
+              <span class="tag">#不懂代码的程序猿</span>
+            </div>
+          </div>
+        </div>
+        <div class="scroll-hint">
+          <span>向下滚动探索</span>
+          <div class="scroll-arrow"></div>
+        </div>
+      </section>
+
+      <!-- Section 2: Four Identities -->
+      <section id="identities" class="screen" data-screen="2">
+        <div class="content">
+          <h2 class="section-title">WHO AM I</h2>
+          <div class="identity-grid">
+            <div class="identity-card" data-identity="1">
+              <div class="card-inner">
+                <div class="card-icon">🎓</div>
+                <h3>应届毕业大学生</h3>
+                <p>从校园走向社会<br>用AI探索无限可能</p>
+              </div>
+            </div>
+            <div class="identity-card" data-identity="2">
+              <div class="card-inner">
+                <div class="card-icon">🚀</div>
+                <h3>创业者</h3>
+                <p>独立构建产品<br>追求一人公司理想</p>
+              </div>
+            </div>
+            <div class="identity-card" data-identity="3">
+              <div class="card-inner">
+                <div class="card-icon">🤖</div>
+                <h3>AI 深度使用者</h3>
+                <p>重度依赖AI工具<br>不懂代码也能造产品</p>
+              </div>
+            </div>
+            <div class="identity-card" data-identity="4">
+              <div class="card-inner">
+                <div class="card-icon">🎭</div>
+                <h3>人才会客厅主理人</h3>
+                <p>连接有趣的人<br>创造意外的化学反应</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: 阅见社群 Photo Wall -->
+      <section id="community" class="screen" data-screen="3">
+        <div class="content">
+          <h2 class="section-title">COMMUNITY</h2>
+          <h3 class="subsection-title">阅见社群 — 连接、创造、分享</h3>
+          <div class="photo-wall">
+            <!-- Event photos will be loaded dynamically -->
+            <div class="photo-item" data-event="胆小鬼之夜">
+              <div class="photo-frame">
+                <img src="/assets/photos/placeholder-1.jpg" alt="胆小鬼之夜" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="event-name">胆小鬼之夜</span>
+                </div>
+              </div>
+            </div>
+            <div class="photo-item" data-event="非正式客厅音乐会">
+              <div class="photo-frame">
+                <img src="/assets/photos/placeholder-2.jpg" alt="非正式客厅音乐会" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="event-name">非正式客厅音乐会</span>
+                </div>
+              </div>
+            </div>
+            <div class="photo-item" data-event="紫定不凡">
+              <div class="photo-frame">
+                <img src="/assets/photos/placeholder-3.jpg" alt="紫定不凡" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="event-name">紫定不凡</span>
+                </div>
+              </div>
+            </div>
+            <div class="photo-item" data-event="午后茶香时光">
+              <div class="photo-frame">
+                <img src="/assets/photos/placeholder-4.jpg" alt="午后茶香时光" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="event-name">午后茶香时光</span>
+                </div>
+              </div>
+            </div>
+            <div class="photo-item" data-event="拼图桌游之夜">
+              <div class="photo-frame">
+                <img src="/assets/photos/placeholder-5.jpg" alt="拼图桌游之夜" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="event-name">拼图桌游之夜</span>
+                </div>
+              </div>
+            </div>
+            <div class="photo-item" data-event="集体照留念">
+              <div class="photo-frame">
+                <img src="/assets/photos/placeholder-6.jpg" alt="集体照留念" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="event-name">集体照留念</span>
+                </div>
+              </div>
+            </div>
+            <div class="photo-item video-item" data-event="活动视频">
+              <div class="photo-frame">
+                <video src="/assets/video/event.mp4" poster="/assets/video/event-poster.jpg" muted loop playsinline></video>
+                <div class="photo-overlay">
+                  <span class="event-name">活动精彩瞬间</span>
+                  <div class="play-button">▶</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: 2027 OPC 创新社区 -->
+      <section id="opc-vision" class="screen" data-screen="4">
+        <div class="content">
+          <h2 class="section-title">VISION 2027</h2>
+          <div class="vision-content">
+            <h3 class="vision-headline">OPC 创新社区</h3>
+            <div class="vision-description">
+              <p class="vision-lead">基于「人才会客厅」与「阅见社群」的沉淀</p>
+              <p class="vision-para">我们相信一人公司（One-Person Company）不仅仅是独立工作，更是一种全新的生活方式。</p>
+              <p class="vision-para">与其他 OPC 社区不同，我们不只谈工作与效率——</p>
+              <p class="vision-highlight">我们带来生活：吃、喝、玩、乐。</p>
+              <p class="vision-para">在这里，创业者不再孤独，每个人都能找到同频的伙伴，在轻松的氛围中碰撞灵感、分享经验、共同成长。</p>
+            </div>
+            <div class="vision-pillars">
+              <div class="pillar">
+                <div class="pillar-icon">🌱</div>
+                <h4>有机成长</h4>
+                <p>社群如植物般自然生长</p>
+              </div>
+              <div class="pillar">
+                <div class="pillar-icon">🔗</div>
+                <h4>真实连接</h4>
+                <p>面对面，心与心的交流</p>
+              </div>
+              <div class="pillar">
+                <div class="pillar-icon">🎨</div>
+                <h4>创意土壤</h4>
+                <p>在玩乐中孵化新想法</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Closing / Contact -->
+      <section id="closing" class="screen" data-screen="5">
+        <div class="content">
+          <div class="closing-content">
+            <h2 class="closing-title">LET'S CONNECT</h2>
+            <p class="closing-subtitle">让我们一起创造更多可能</p>
+            
+            <div class="contact-info">
+              <div class="qr-codes">
+                <div class="qr-item">
+                  <div class="qr-frame">
+                    <img src="/assets/qr/qr-wechat.png" alt="微信二维码">
+                  </div>
+                  <p>添加微信</p>
+                </div>
+                <div class="qr-item">
+                  <div class="qr-frame">
+                    <img src="/assets/qr/qr-group.png" alt="社群二维码">
+                  </div>
+                  <p>加入社群</p>
+                </div>
+              </div>
+              
+              <div class="email-contact">
+                <span class="email-label">Email:</span>
+                <a href="mailto:tan490050@gmail.com" class="email-link">tan490050@gmail.com</a>
+              </div>
+            </div>
+
+            <div class="thank-you">
+              <p>感谢观看</p>
+              <p class="event-info">WaytoAGI AI 切磋大会 2026</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Modal for enlarged photos/videos -->
+    <div id="media-modal" class="modal">
+      <button class="modal-close" aria-label="关闭">&times;</button>
+      <div class="modal-content">
+        <img class="modal-image" src="" alt="">
+        <video class="modal-video" src="" controls></video>
+      </div>
+    </div>
+
+    <!-- Loading screen -->
+    <div id="loading-screen">
+      <div class="loader">
+        <div class="loader-text">Loading...</div>
+        <div class="loader-bar">
+          <div class="loader-progress"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
