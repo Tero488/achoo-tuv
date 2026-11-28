@@ -1078,6 +1078,11 @@ body {
 }
 .ai-work-label { font-size: 0.78rem; padding: 0.45rem; }
 
+.photo-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
 .event-block { margin-bottom: 1.25rem; }
 .event-heading {
   display: flex;

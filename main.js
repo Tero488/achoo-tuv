@@ -856,17 +856,14 @@ function hideLoadingScreen() {
   
   let currentProgress = 0;
   const interval = setInterval(() => {
-    currentProgress += Math.random() * 15;
+    currentProgress += 34;
     if (currentProgress >= 100) {
       currentProgress = 100;
       clearInterval(interval);
-      
-      setTimeout(() => {
-        loadingScreen.classList.add('hidden');
-      }, 300);
+      loadingScreen.classList.add('hidden');
     }
     progress.style.width = `${currentProgress}%`;
-  }, 100);
+  }, 40);
 }
 
 // ============================================
@@ -883,9 +880,8 @@ function init() {
   new PhotoGallery();
   new ParticleBurst();
   
-  window.addEventListener('load', () => {
-    hideLoadingScreen();
-  });
+  if (document.readyState === 'complete') hideLoadingScreen();
+  else window.addEventListener('load', () => hideLoadingScreen());
 
   console.log('✅ 网站初始化完成');
   console.log('WebGL:', CONFIG.enableWebGL ? 'Enabled' : 'Disabled (Fallback)');
