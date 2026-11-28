@@ -99,7 +99,13 @@ const OPC_PHOTOS = [
   srcOf('ea1846fec5de6ac97911ebebf99d9a5e'),
   srcOf('c169c50bc06d8908f6a6b985cc870ef4'),
 ];
-const AVATAR = `${BASE}avatar-anime.png`;
+const AVATAR = `${BASE}assets/photos/avatar-anime.jpg`;
+const POSTER_CAFE = `${BASE}assets/photos/yuefang-poster.jpg`;
+[AVATAR, POSTER_CAFE].forEach((src) => {
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = src;
+});
 // Unsplash License: https://unsplash.com/license — photo-1604328698692-f76ea9498e76
 const COWORK = `${BASE}assets/photos/cowork.jpg`;
 const IDENT_SETS = [[AVATAR], [], AI_PHOTOS, HALL_PHOTOS];
@@ -642,6 +648,8 @@ function buildFallback() {
       const img = document.createElement('img');
       img.src = AVATAR;
       img.alt = title;
+      img.width = 1024;
+      img.height = 819;
       img.className = 'fallback-portrait';
       block.append(img);
     } else if (i === 1) {
@@ -859,7 +867,12 @@ window.addEventListener('pointermove', (event) => {
   pointer.y = event.clientY / window.innerHeight - 0.5;
   cursor.style.left = `${event.clientX}px`;
   cursor.style.top = `${event.clientY}px`;
-  cursor.classList.toggle('hot', event.target.closest('.card'));
+  cursor.classList.toggle('hot', event.target.closest('.card, .side-poster'));
+  const tilt = document.querySelector('.side-tilt');
+  if (tilt) {
+    tilt.style.setProperty('--px', pointer.x.toFixed(3));
+    tilt.style.setProperty('--py', pointer.y.toFixed(3));
+  }
 });
 bootLoader();
 window.addEventListener('scroll', heroScroll, { passive: true });
