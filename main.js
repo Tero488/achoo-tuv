@@ -528,7 +528,7 @@ class PhotoGallery {
         const photo = {
           id,
           event: event.name,
-          src: `/assets/photos/${id}.webp`,
+          src: `${import.meta.env.BASE_URL}assets/photos/${id}.webp`,
           groupStart: start,
         };
         const index = this.photos.length;
@@ -550,7 +550,7 @@ class PhotoGallery {
         card.type = 'button';
         card.className = 'photo-card video-card';
         card.innerHTML = `
-          <img src="/assets/video/poster.webp" alt="${event.name}">
+          <img src="${import.meta.env.BASE_URL}assets/video/poster.webp" alt="${event.name}">
           <div class="photo-overlay"><span class="event-name">${event.name}</span><span class="play-mark">播放</span></div>
         `;
         card.addEventListener('click', () => this.openVideoModal(event.name));
@@ -601,7 +601,7 @@ class PhotoGallery {
   }
 
   openVideoModal(title = '非正式客厅音乐会') {
-    this.modalVideo.src = '/assets/video/event.mp4';
+    this.modalVideo.src = `${import.meta.env.BASE_URL}assets/video/event.mp4`;
     this.modalCaption.textContent = title;
     
     this.modalVideo.classList.add('active');
