@@ -4,226 +4,64 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>啊湫 TuV — WaytoAGI AI 切磋大会 2026</title>
-  <meta name="description" content="啊湫个人演讲网站 — 景观设计 × AI">
-  <meta name="theme-color" content="#f3d7a4">
+  <meta name="description" content="啊湫个人演讲网站">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;1,9..144,460&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;800;900&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div id="app">
-    <div id="custom-cursor"></div>
-    <canvas id="cursor-trail"></canvas>
+  <div id="loader" aria-hidden="true">
+    <div class="loader-mark">湫</div>
+    <div class="loader-count">0</div>
+  </div>
 
-    <canvas id="webgl-canvas"></canvas>
+  <header class="nav">
+    <a class="brand" href="#hero">
+      <span class="brand-mark">湫</span>
+      <span class="brand-name">啊湫 TuV</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#hero">开场</a>
+      <a href="#community">阅见</a>
+      <a class="pill" href="#community">加我微信</a>
+    </nav>
+  </header>
 
-    <div class="sheet-frame" aria-hidden="true">
-      <div class="sheet-border"></div>
-      <div class="north">
-        <svg viewBox="0 0 48 64" width="36" height="48">
-          <path d="M24 4 L30 32 H24 V60 H22 V32 H18 Z" fill="#1c2418"/>
-          <path d="M24 4 L18 32 H24 Z" fill="#d6ee6a"/>
-          <circle cx="24" cy="32" r="2" fill="#1c2418"/>
-        </svg>
-        <span>N</span>
+  <main>
+    <section id="hero">
+      <div class="hero-sticky">
+        <h1 class="hero-left">
+          <span class="line" data-split>啊湫</span>
+          <span class="line latin" data-split>TuV</span>
+        </h1>
+        <h2 class="hero-right">
+          <span class="line" data-split>不懂代码</span>
+          <span class="line" data-split>的程序猿</span>
+        </h2>
+        <p class="hero-tags">#AI颜值控　#大学生创业者　#不懂代码的程序猿</p>
+        <div class="stage" id="hero-stage"></div>
+        <div class="fallback hero-fallback" id="hero-fallback"></div>
       </div>
-      <div class="scalebar">
-        <span>0</span><i></i><span>5</span><i class="alt"></i><span>10 m</span>
-        <em>NTS</em>
+    </section>
+
+    <section id="community">
+      <div class="community-grid">
+        <div class="menu-col">
+          <p class="menu-kicker">阅见社群</p>
+          <p class="menu-note">一个把吃喝玩乐带进来的青年兴趣社群</p>
+          <ol class="menu" id="menu"></ol>
+        </div>
+        <div class="stage" id="community-stage"></div>
+        <div class="fallback event-fallback" id="event-fallback"></div>
       </div>
-      <div class="titleblock">
-        <b>啊湫 / TuV</b>
-        <span>LANDSCAPE × AI</span>
-        <span>SECTION A–A′</span>
-      </div>
-      <div class="grid-refs refs-x"><span>A</span><span>B</span><span>C</span><span>D</span></div>
-      <div class="grid-refs refs-y"><span>1</span><span>2</span><span>3</span></div>
-    </div>
+    </section>
+  </main>
 
-    <aside id="depth-rail" aria-hidden="true">
-      <span data-depth="surface">+18.0 天空</span>
-      <span data-depth="soil">+6.4 表土</span>
-      <span data-depth="roots">−1.8 根系</span>
-      <span data-depth="clay">−4.0 黏土</span>
-      <span data-depth="bedrock">−9.6 岩层</span>
-    </aside>
-
-    <div id="scroll-container">
-
-      <section id="opening" class="screen layer-surface" data-layer="surface">
-        <div class="content">
-          <p class="leader"><i></i><span>FIG. 01 — 清晨场地</span></p>
-          <div class="hero-branding">
-            <figure class="avatar-frame">
-              <img class="avatar" src="/assets/portfolio/crops/avatar.webp" alt="啊湫">
-              <figcaption>肖像 · 啊湫</figcaption>
-            </figure>
-            <div>
-              <h1 class="display-title">啊湫 <span>TuV</span></h1>
-              <div class="tags">
-                <span class="tag">#AI颜值控</span>
-                <span class="tag">#大学生创业者</span>
-                <span class="tag">#不懂代码的程序猿</span>
-              </div>
-              <ul class="swatches" aria-hidden="true">
-                <li><b style="background:#6e8f45"></b>草本</li>
-                <li><b style="background:#c4a15a"></b>表土</li>
-                <li><b style="background:#c46a45"></b>黏土</li>
-                <li><b style="background:#7f9ea0"></b>荫</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div class="scroll-hint"><span>沿剖面下行</span></div>
-      </section>
-
-      <section id="identity-student" class="screen layer-soil-1" data-layer="soil1">
-        <div class="content">
-          <p class="leader"><i></i><span>SECTION A–A′ — TOPSOIL</span></p>
-          <h2 class="section-title">应届毕业大学生</h2>
-          <div class="identity-content">
-            <p class="identity-desc">2026 年毕业于湖南涉外经济学院</p>
-            <p class="identity-desc">环境 / 园林景观设计专业</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="identity-entrepreneur" class="screen layer-soil-2" data-layer="soil2">
-        <div class="content">
-          <p class="leader"><i></i><span>SECTION A–A′ — SUBSOIL</span></p>
-          <h2 class="section-title">创业者</h2>
-          <div class="identity-content">
-            <p class="identity-desc">22 岁，在长沙创业</p>
-            <p class="identity-desc">运营阅方咖啡（茶咖店）</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="identity-ai-user" class="screen layer-soil-3" data-layer="soil3">
-        <div class="content wide">
-          <p class="leader"><i></i><span>PLANTING PLAN — ROOTS</span></p>
-          <h2 class="section-title">AI 深度使用者</h2>
-          <div class="identity-content">
-            <p class="identity-desc">AI 电影级网页交互设计 · AI Agent / Vibe Coding 玩家 · 飞书多维表格重度用户</p>
-            <p class="identity-desc identity-small">日常工作伙伴主要是一群 AI 队友：文档、出图、小红书内容和运营、编程，各有专门的 AI bot。</p>
-            <div class="ai-work-showcase">
-              <div class="ai-work-item">
-                <img src="/assets/portfolio/crops/web-quietlab.webp" alt="AI 网页作品 Quietlab" loading="lazy">
-                <span class="ai-work-label">FIG. 03a · Quietlab</span>
-              </div>
-              <div class="ai-work-item">
-                <img src="/assets/portfolio/crops/web-aetherion.webp" alt="AI 网页作品 Aetheron" loading="lazy">
-                <span class="ai-work-label">FIG. 03b · Aetheron</span>
-              </div>
-              <div class="ai-work-item">
-                <img src="/assets/portfolio/crops/web-nature.webp" alt="AI 网页作品 Measure Nature" loading="lazy">
-                <span class="ai-work-label">FIG. 03c · Measure Nature</span>
-              </div>
-              <div class="ai-work-item">
-                <img src="/assets/portfolio/crops/yingshi.webp" alt="影视飓风风格小红书数据看板" loading="lazy">
-                <span class="ai-work-label">FIG. 03d · 小红书看板</span>
-              </div>
-              <div class="ai-work-item wide">
-                <img src="/assets/portfolio/crops/feishu.webp" alt="飞书多维表格" loading="lazy">
-                <span class="ai-work-label">FIG. 03e · 飞书多维表格</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="identity-host" class="screen layer-soil-4" data-layer="soil4">
-        <div class="content">
-          <p class="leader"><i></i><span>SECTION B–B′ — HUMUS</span></p>
-          <h2 class="section-title">人才会客厅主理人</h2>
-          <div class="identity-content">
-            <p class="identity-desc">长沙人才会客厅（湖南国际商务中心）</p>
-            <p class="identity-desc">阅方运营团队运营主理人</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="community" class="screen layer-underground" data-layer="underground">
-        <div class="community-sticky">
-          <canvas id="event-canvas"></canvas>
-          <div class="community-copy">
-            <p class="leader"><i></i><span>PLATE 05 — 阅见社群</span></p>
-            <p class="plate-title">阅见社群</p>
-            <p class="identity-desc">一个把吃喝玩乐带进来的青年兴趣社群</p>
-            <ol class="event-index" id="eventIndex"></ol>
-          </div>
-          <div class="event-fallback" id="eventFallback"></div>
-        </div>
-      </section>
-
-      <section id="opc-vision" class="screen layer-bedrock" data-layer="bedrock">
-        <div class="content">
-          <p class="leader"><i></i><span>DATUM — BEDROCK · 2027</span></p>
-          <h2 class="section-title">OPC 创新社区</h2>
-          <div class="vision-content">
-            <h3 class="vision-headline">2027</h3>
-            <div class="vision-description">
-              <p class="vision-para">基于人才会客厅，和阅见社群结合。</p>
-              <p class="vision-highlight">和现有所有 OPC 社区不同：<br>不只是工作，也把生活的吃喝玩乐带进去。</p>
-              <p class="vision-para">现在先把社群内容做起来，明年社区落地。</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="closing" class="screen layer-deep-bedrock" data-layer="deep-bedrock">
-        <div class="particle-burst" id="particleBurst"></div>
-        <div class="content">
-          <p class="leader"><i></i><span>SHEET END — CONTACT</span></p>
-          <h2 class="closing-title">参与方式</h2>
-          <div class="closing-content">
-            <div class="qr-codes">
-              <div class="qr-item">
-                <div class="qr-frame">
-                  <img src="/qr-wechat.png" alt="微信二维码">
-                </div>
-                <p>添加微信</p>
-              </div>
-              <div class="qr-item">
-                <div class="qr-frame">
-                  <img src="/qr-group.png" alt="社群二维码">
-                </div>
-                <p>加入社群</p>
-              </div>
-            </div>
-            <div class="email-contact">
-              <span class="email-label">Email</span>
-              <a href="mailto:tan490050@gmail.com" class="email-link">tan490050@gmail.com</a>
-            </div>
-            <div class="thank-you">
-              <p>感谢观看</p>
-              <p class="event-info">WaytoAGI AI 切磋大会 2026</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
-
-    <div id="photo-modal" class="modal">
-      <button class="modal-close" aria-label="关闭">&times;</button>
-      <button class="modal-nav modal-prev" aria-label="上一张">&larr;</button>
-      <button class="modal-nav modal-next" aria-label="下一张">&rarr;</button>
-      <div class="modal-content">
-        <img class="modal-image" alt="">
-        <video class="modal-video" controls playsinline></video>
-        <div class="modal-caption"></div>
-      </div>
-    </div>
-
-    <div id="loading-screen">
-      <div class="loader">
-        <div class="loader-kicker">SECTION A–A′</div>
-        <div class="loader-text">TuV</div>
-        <div class="loader-bar"><div class="loader-progress"></div></div>
-      </div>
-    </div>
+  <div id="lightbox" hidden>
+    <button class="lightbox-close" type="button" aria-label="关闭">×</button>
+    <img alt="">
+    <video controls playsinline></video>
   </div>
 
   <script type="module" src="/main.js"></script>
