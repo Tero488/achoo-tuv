@@ -110,7 +110,7 @@ const hidden = (x = 0, y = 0) => ({
 });
 
 function heroPose(i, n, time, progress) {
-  const count = Math.round(16 + progress * 16);
+  const count = Math.round(20 + progress * 12);
   if (i >= count) return hidden();
   const a = (i / count) * Math.PI * 2 + time * 0.62;
   const ringX = 500 + progress * 380;
@@ -210,7 +210,7 @@ function layoutPose(name, i, n, time) {
     const drift = Math.sin(time * 0.28 + i) * 5;
     const far = !cluster;
     const speck = far && i % 5 !== 0;
-    const w = cluster ? 96 + sx * 64 : speck ? 9 + sz * 16 : 26 + sz * 22;
+    const w = cluster ? 84 + sx * 46 : speck ? 6 + sz * 8 : 16 + sz * 12;
     return {
       x: (cluster ? (sx - 0.42) * box.w * 0.28 : (-1.05 + sx * 1.52) * box.w) + drift,
       y: cluster ? (sy - 0.5) * box.h * 0.38 : (sy - 0.5) * box.h * 0.94,
@@ -220,7 +220,7 @@ function layoutPose(name, i, n, time) {
       rz: (sx - 0.5) * (cluster ? 7 : 18),
       w,
       h: w * (cluster ? 1.32 : 1.38),
-      blur: cluster ? 0 : speck ? 3 + sz * 4 : 2,
+      blur: cluster ? 0 : 8,
       radius: cluster ? 7 : 2,
       opacity: 1,
       ghost: 0,
@@ -250,7 +250,7 @@ function layoutPose(name, i, n, time) {
   if (i >= 12) return hidden(box.w, (rand(i, 4) - 0.5) * box.h);
   const t = fract(i / 12 + time * 0.045);
   const x = (-0.42 + t * 1.05) * box.w;
-  const y = Math.sin(t * Math.PI * 2) * box.h * 0.3;
+  const y = Math.sin(t * Math.PI * 2) * box.h * 0.38;
   const near = 1 - t;
   return {
     x, y, z: near * 160,
@@ -264,21 +264,88 @@ function layoutPose(name, i, n, time) {
   };
 }
 
+const WORKS = [
+  'assets/portfolio/crops/web-quietlab.webp',
+  'assets/portfolio/crops/web-aetherion.webp',
+  'assets/portfolio/crops/web-nature.webp',
+  'assets/portfolio/crops/yingshi.webp',
+  'assets/portfolio/crops/feishu.webp',
+  'assets/portfolio/crops/avatar.webp',
+];
+
+const ID_LOOK = [
+  { rx: -22, ry: 28, rz: -8, gapX: 104, gapY: 78, skew: 14, lift: 12, depth: 14 },
+  { rx: -12, ry: 40, rz: -14, gapX: 96, gapY: 86, skew: 6, lift: 16, depth: 18 },
+  { rx: -28, ry: 16, rz: 6, gapX: 112, gapY: 90, skew: 16, lift: 8, depth: 10 },
+  { rx: -8, ry: 34, rz: -18, gapX: 100, gapY: 72, skew: 10, lift: 14, depth: 16 },
+];
+
+function gridPose(i, time, look, count, cols) {
+  if (i >= count) return hidden(0, 700);
+  const col = i % cols;
+  const row = Math.floor(i / cols);
+  return {
+    x: (col - (cols - 1) / 2) * look.gapX + row * look.skew - 36,
+    y: (row - 2.2) * look.gapY - col * look.lift + Math.sin(time * 0.65 + i * 0.45) * 9,
+    z: (col - row) * look.depth,
+    rx: look.rx,
+    ry: look.ry,
+    rz: look.rz,
+    w: 112,
+    h: 156,
+    blur: 0,
+    radius: 8,
+    opacity: 1,
+    ghost: 0,
+  };
+}
+
+function closePose(i, time) {
+  if (i >= 14) return hidden();
+  const wobble = Math.sin(time * 0.8 + i) * 4;
+  return {
+    x: (rand(i, 1) - 0.5) * 220,
+    y: (rand(i, 2) - 0.5) * 90 + wobble,
+    z: 40 + i * 6,
+    rx: (rand(i, 4) - 0.5) * 10,
+    ry: (rand(i, 5) - 0.5) * 14,
+    rz: (rand(i, 3) - 0.5) * 36,
+    w: 138 + rand(i, 6) * 48,
+    h: 186 + rand(i, 7) * 40,
+    blur: 0,
+    radius: 8,
+    opacity: 1,
+    ghost: 0,
+  };
+}
+
 const heroStage = document.getElementById('hero-stage');
 const commStage = document.getElementById('community-stage');
+const identStage = document.getElementById('ident-stage');
+const opcStage = document.getElementById('opc-stage');
+const closeStage = document.getElementById('close-stage');
 const HERO_N = 32;
 const COMM_N = 84;
+const IDENT_N = 30;
+const OPC_N = 24;
+const CLOSE_N = 14;
 
+const workSrc = (i) => `${BASE}${WORKS[i % WORKS.length]}`;
 const heroCards = Array.from({ length: HERO_N }, (_, i) => makeCard(heroStage, srcOf(PHOTOS[i % PHOTOS.length]), false));
 const commCards = Array.from({ length: COMM_N }, (_, i) => {
   const video = i === 0;
   return makeCard(commStage, video ? POSTER : srcOf(PHOTOS[i % PHOTOS.length]), video);
 });
 
+const identCards = lite ? [] : Array.from({ length: IDENT_N }, (_, i) => makeCard(identStage, workSrc(i), false));
+const opcCards = lite ? [] : Array.from({ length: OPC_N }, (_, i) => makeCard(opcStage, i % 2 ? workSrc(i) : srcOf(PHOTOS[i % PHOTOS.length]), false));
+const closeCards = lite ? [] : Array.from({ length: CLOSE_N }, (_, i) => makeCard(closeStage, srcOf(PHOTOS[i % PHOTOS.length]), false));
+
 let active = 0;
 let prev = 0;
 let switchedAt = 0;
 let heroProgress = 0;
+let identityShown = -1;
 
 function setLayout(index) {
   const next = clamp(index, 0, EVENTS.length - 1);
@@ -319,6 +386,35 @@ function frame(now) {
       const pose = layoutPose(name, i, COMM_N, time);
       if (name === 'rolls' && Math.abs(pose.y - card.springs.y.x) > 240) card.springs.y.set(pose.y);
       aim(card, pose);
+      applyCard(card, dt, false);
+    });
+    const idn = identityIndex();
+    document.querySelectorAll('.ident-panel').forEach((panel, i) => {
+      panel.classList.toggle('show', i === idn);
+    });
+    const identRect = document.getElementById('identities').getBoundingClientRect();
+    const seeingIdent = identRect.top < window.innerHeight * 0.62 && identRect.bottom > window.innerHeight * 0.38;
+    if (seeingIdent && idn !== identityShown) {
+      identityShown = idn;
+      const title = document.querySelector(`.ident-panel[data-i="${idn}"] h2`);
+      if (title) revealChars(title);
+    }
+    const closeRect = document.getElementById('close').getBoundingClientRect();
+    if (!window.__closeShown && closeRect.top < window.innerHeight * 0.72) {
+      window.__closeShown = true;
+      revealChars(document.getElementById('close-title'));
+    }
+    const look = ID_LOOK[idn];
+    identCards.forEach((card, i) => {
+      aim(card, gridPose(i, time, look, IDENT_N, 6));
+      applyCard(card, dt, false);
+    });
+    opcCards.forEach((card, i) => {
+      aim(card, gridPose(i, time, ID_LOOK[2], OPC_N, 5));
+      applyCard(card, dt, false);
+    });
+    closeCards.forEach((card, i) => {
+      aim(card, closePose(i, time));
       applyCard(card, dt, false);
     });
   }
@@ -418,6 +514,29 @@ function buildFallback() {
     block.append(row);
     root.append(block);
   });
+  const identRoot = document.getElementById('ident-fallback');
+  [
+    ['应届毕业大学生', '2026 年毕业于湖南涉外经济学院，环境 / 园林景观设计专业。'],
+    ['创业者', '22 岁，在长沙创业，运营阅方咖啡（茶咖店）。'],
+    ['AI 深度使用者', 'AI 电影级网页交互设计、AI Agent / Vibe Coding 玩家、飞书多维表格重度用户。日常工作伙伴主要是一群 AI 队友。'],
+    ['人才会客厅主理人', '长沙人才会客厅（湖南国际商务中心），阅方运营团队运营主理人。'],
+  ].forEach(([title, text], i) => {
+    const block = document.createElement('section');
+    block.className = 'ident-block';
+    block.innerHTML = `<h2>${title}</h2><p>${text}</p>`;
+    const row = document.createElement('div');
+    row.className = 'fallback-grid';
+    WORKS.slice(0, 3).forEach((src, k) => {
+      const img = document.createElement('img');
+      img.src = `${BASE}${WORKS[(i + k) % WORKS.length]}`;
+      img.alt = title;
+      row.append(img);
+    });
+    block.append(row);
+    identRoot.append(block);
+  });
+  document.getElementById('opc-fallback').innerHTML = '<h2>2027 OPC 创新社区</h2><p>基于人才会客厅，和阅见社群结合。不只是工作，也把吃喝玩乐带进去。现在先把社群做起来，社区明年落地。</p>';
+  document.getElementById('close-fallback').innerHTML = '<h2>一起玩点真的</h2><p>见天地、见众生、见自己</p><p><a href="mailto:tan490050@gmail.com">tan490050@gmail.com</a></p>';
 }
 
 function splitLines() {
@@ -460,21 +579,86 @@ function bootLoader() {
   }, 30);
 }
 
+function identityIndex() {
+  const el = document.getElementById('identities');
+  const travel = Math.max(1, el.offsetHeight - window.innerHeight);
+  const p = clamp((window.scrollY - el.offsetTop) / travel, 0, 0.9999);
+  return Math.min(3, Math.floor(p * 4));
+}
+
+function revealChars(el) {
+  const raw = el.dataset.raw || el.innerHTML;
+  el.dataset.raw = raw;
+  el.innerHTML = '';
+  raw.split(/<br\s*\/?>/i).forEach((part, pi) => {
+    if (pi) el.append(document.createElement('br'));
+    [...part].forEach((ch, i) => {
+      const s = document.createElement('span');
+      s.textContent = ch;
+      s.style.display = 'inline-block';
+      s.style.filter = 'blur(14px)';
+      s.style.opacity = '0';
+      el.append(s);
+      gsap.to(s, {
+        opacity: 1,
+        filter: 'blur(0px)',
+        duration: 0.45,
+        delay: 0.04 + (part.length - 1 - i) * 0.042,
+        ease: 'power3.out',
+      });
+    });
+  });
+}
+
+function pageFromScroll() {
+  const y = window.scrollY + window.innerHeight * 0.35;
+  const ident = document.getElementById('identities');
+  const comm = document.getElementById('community');
+  const opc = document.getElementById('opc');
+  const close = document.getElementById('close');
+  if (y < ident.offsetTop) return 0;
+  if (y < comm.offsetTop) return 1 + identityIndex();
+  if (y < opc.offsetTop) return 5 + active;
+  if (y < close.offsetTop) return 11;
+  return 12;
+}
+
+function showPage(index) {
+  const page = clamp(index, 0, 12);
+  const behavior = 'smooth';
+  if (page === 0) {
+    document.getElementById('hero').scrollIntoView({ behavior });
+    return;
+  }
+  if (page <= 4) {
+    const el = document.getElementById('identities');
+    const travel = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: el.offsetTop + ((page - 1) / 3) * travel + 4, behavior });
+    return;
+  }
+  if (page <= 10) {
+    document.getElementById('community').scrollIntoView({ behavior });
+    setLayout(page - 5);
+    return;
+  }
+  if (page === 11) document.getElementById('opc').scrollIntoView({ behavior });
+  else document.getElementById('close').scrollIntoView({ behavior });
+}
+
 function bindPaging() {
   let lock = 0;
-  const community = document.getElementById('community');
-  const inCommunity = () => {
-    const r = community.getBoundingClientRect();
-    return r.top < window.innerHeight * 0.45 && r.bottom > window.innerHeight * 0.55;
+  const step = (dir) => {
+    const now = performance.now();
+    if (now < lock) return;
+    lock = now + 680;
+    showPage(pageFromScroll() + dir);
   };
   window.addEventListener('wheel', (e) => {
     if (!document.getElementById('lightbox').hidden) return;
-    if (!inCommunity()) return;
+    if (lite) return;
     e.preventDefault();
-    const now = performance.now();
-    if (now < lock || Math.abs(e.deltaY) < 16) return;
-    lock = now + 420;
-    setLayout(active + (e.deltaY > 0 ? 1 : -1));
+    if (Math.abs(e.deltaY) < 16) return;
+    step(e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
   document.addEventListener('keydown', (e) => {
     const box = document.getElementById('lightbox');
@@ -485,9 +669,7 @@ function bindPaging() {
     if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) return;
     e.preventDefault();
     const down = e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ';
-    if (inCommunity()) setLayout(active + (down ? 1 : -1));
-    else if (down) community.scrollIntoView({ behavior: 'smooth' });
-    else document.getElementById('hero').scrollIntoView({ behavior: 'smooth' });
+    step(down ? 1 : -1);
   });
 }
 
@@ -501,6 +683,9 @@ paintMenu();
 buildFallback();
 bindClicks(heroCards);
 bindClicks(commCards);
+bindClicks(identCards);
+bindClicks(opcCards);
+bindClicks(closeCards);
 bindPaging();
 bootLoader();
 window.addEventListener('scroll', heroScroll, { passive: true });
