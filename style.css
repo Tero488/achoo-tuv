@@ -440,6 +440,9 @@ body:hover #custom-cursor {
 
 #opc-vision {
   background: linear-gradient(to bottom, transparent, rgba(208, 255, 0, 0.03));
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
 }
 
 .vision-content {

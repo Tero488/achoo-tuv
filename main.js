@@ -447,7 +447,9 @@ class MediaModal {
       this.modalVideo.src = video.src;
       this.modalVideo.classList.add('active');
       this.modalImage.classList.remove('active');
-      this.modalVideo.play();
+      this.modalVideo.play().catch(() => {
+        // Video not loaded, ignore
+      });
     } else {
       const img = item.querySelector('img');
       this.modalImage.src = img.src;
@@ -501,7 +503,9 @@ function setupLazyLoading() {
     entries.forEach((entry) => {
       const video = entry.target;
       if (entry.isIntersecting) {
-        video.play();
+        video.play().catch(() => {
+          // Video not loaded or autoplay blocked, ignore
+        });
       } else {
         video.pause();
       }
