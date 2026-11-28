@@ -31,3 +31,7 @@ logs
 
 # Screenshots (tracked for documentation)
 # screenshots/
+
+# Original uploads kept locally; site uses public/assets
+/photos/
+/portfolio/

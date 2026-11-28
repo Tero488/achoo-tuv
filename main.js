@@ -1,7 +1,7 @@
 /**
- * PERSONAL TALK WEBSITE - TAN JINFENG / TuV
- * Main JavaScript Module
- * Theme: Landscape Architecture × AI Sci-Fi
+ * 啊湫 TuV 个人演讲网站
+ * 主题：景观建筑 × AI 科幻 — 从土地长出AI
+ * 地层下潜交互系统
  */
 
 import './style.css';
@@ -18,16 +18,47 @@ gsap.registerPlugin(ScrollTrigger);
 const CONFIG = {
   enableWebGL: true,
   enableCustomCursor: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  cursorTrailPoints: 20,
-  idleAnimationSpeed: 0.001,
-  mouseInfluence: 0.1,
   performanceMode: false,
 };
 
 // ============================================
-// WEBGL DETECTION & FALLBACK
+// PHOTO EVENT MAPPING
 // ============================================
 
+const PHOTO_EVENTS = {
+  '胆小鬼之夜': [
+    '67ce0e4d3195844f97d252b67b712747',
+    '3733204327204f11b8cda22c31fceb98',
+    'b712c5c9c4c93b4754fb766e0ad924de'
+  ],
+  '非正式客厅音乐会': [
+    '026364834b2d84fcf8f6cb8f1646bfc8',
+    '4c9747e4a51714d9139a4eda114025e9',
+    '50db9dcedb3426367ece6424dec653bd'
+  ],
+  '紫定不凡': [
+    '13cbd61bd88e0f0d613a2bc19a461fe4',
+    '06682a9131301860049b5a9c46430993',
+    'ea1846fec5de6ac97911ebebf99d9a5e'
+  ],
+  '午后清茶雅集': [
+    '089c55f21e75469362b341e7379e0667',
+    '179dc240d900c83a37d30bab82ce397d',
+    '1ae7279dc06fe4588100ab120d521674'
+  ],
+  '拼图桌游欢聚夜': [
+    '346e08d383d606369bd6d500ca1f2984',
+    'ad51df84146755723ced0a9983ce98bf',
+    'c169c50bc06d8908f6a6b985cc870ef4'
+  ],
+  '阅见集体留影': [
+    'd39282fcdd9378e9dfd65a863a8929c2',
+    'ee0e896cf3dbfde0e1403a121008016b',
+    '0219a19af7c94fc81231aa221c532f6d'
+  ]
+};
+
+// WebGL Detection
 function detectWebGL() {
   try {
     const canvas = document.createElement('canvas');
@@ -45,7 +76,7 @@ if (!hasWebGL) {
 }
 
 // ============================================
-// CUSTOM CURSOR
+// CUSTOM CURSOR WITH LEAF TRAIL
 // ============================================
 
 class CustomCursor {
@@ -56,30 +87,49 @@ class CustomCursor {
     }
 
     this.cursor = document.getElementById('custom-cursor');
-    this.trail = document.getElementById('cursor-trail');
+    this.trailCanvas = document.getElementById('cursor-trail');
+    this.ctx = this.trailCanvas.getContext('2d');
+    
     this.cursorPos = { x: 0, y: 0 };
-    this.trailPos = { x: 0, y: 0 };
     this.targetPos = { x: 0, y: 0 };
+    this.trail = [];
+    this.maxTrailLength = 20;
     
     this.init();
   }
 
   init() {
+    this.trailCanvas.width = window.innerWidth;
+    this.trailCanvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      this.trailCanvas.width = window.innerWidth;
+      this.trailCanvas.height = window.innerHeight;
+    });
+
     document.addEventListener('mousemove', (e) => {
       this.targetPos.x = e.clientX;
       this.targetPos.y = e.clientY;
+      
+      this.trail.push({
+        x: e.clientX,
+        y: e.clientY,
+        life: 1.0
+      });
+      
+      if (this.trail.length > this.maxTrailLength) {
+        this.trail.shift();
+      }
     });
 
     document.addEventListener('mousedown', () => {
-      this.cursor.style.width = '30px';
-      this.cursor.style.height = '30px';
-      this.cursor.style.borderWidth = '3px';
+      this.cursor.style.width = '32px';
+      this.cursor.style.height = '32px';
     });
 
     document.addEventListener('mouseup', () => {
-      this.cursor.style.width = '20px';
-      this.cursor.style.height = '20px';
-      this.cursor.style.borderWidth = '2px';
+      this.cursor.style.width = '24px';
+      this.cursor.style.height = '24px';
     });
 
     this.animate();
@@ -88,22 +138,40 @@ class CustomCursor {
   animate() {
     this.cursorPos.x += (this.targetPos.x - this.cursorPos.x) * 0.2;
     this.cursorPos.y += (this.targetPos.y - this.cursorPos.y) * 0.2;
-    
-    this.trailPos.x += (this.targetPos.x - this.trailPos.x) * 0.1;
-    this.trailPos.y += (this.targetPos.y - this.trailPos.y) * 0.1;
 
     this.cursor.style.left = `${this.cursorPos.x}px`;
     this.cursor.style.top = `${this.cursorPos.y}px`;
+
+    // Draw trail (contour dots fading)
+    this.ctx.clearRect(0, 0, this.trailCanvas.width, this.trailCanvas.height);
     
-    this.trail.style.left = `${this.trailPos.x}px`;
-    this.trail.style.top = `${this.trailPos.y}px`;
+    this.trail.forEach((point, index) => {
+      point.life -= 0.05;
+      
+      if (point.life > 0) {
+        const size = 4 * point.life;
+        this.ctx.fillStyle = `rgba(208, 255, 0, ${point.life * 0.6})`;
+        this.ctx.beginPath();
+        this.ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+        this.ctx.fill();
+        
+        // Draw contour ring
+        this.ctx.strokeStyle = `rgba(208, 255, 0, ${point.life * 0.3})`;
+        this.ctx.lineWidth = 1;
+        this.ctx.beginPath();
+        this.ctx.arc(point.x, point.y, size + 4, 0, Math.PI * 2);
+        this.ctx.stroke();
+      }
+    });
+    
+    this.trail = this.trail.filter(p => p.life > 0);
 
     requestAnimationFrame(() => this.animate());
   }
 }
 
 // ============================================
-// 3D SCENE WITH THREE.JS
+// 3D SCENE WITH PLANT HERO
 // ============================================
 
 class ThreeScene {
@@ -114,12 +182,13 @@ class ThreeScene {
     this.scene = null;
     this.camera = null;
     this.renderer = null;
+    this.plantHero = null;
     this.terrain = null;
-    this.particles = null;
     this.mousePos = { x: 0, y: 0 };
     this.targetMousePos = { x: 0, y: 0 };
     this.time = 0;
     this.scrollProgress = 0;
+    this.clicks = 0;
 
     this.init();
   }
@@ -127,7 +196,7 @@ class ThreeScene {
   init() {
     this.setupScene();
     this.createTerrain();
-    this.createParticles();
+    this.createPlantHero();
     this.setupLights();
     this.setupEventListeners();
     this.animate();
@@ -135,16 +204,15 @@ class ThreeScene {
 
   setupScene() {
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x0a0e14, 0.015);
+    this.scene.fog = new THREE.FogExp2(0x0a0a08, 0.012);
 
     this.camera = new THREE.PerspectiveCamera(
-      75,
+      70,
       window.innerWidth / window.innerHeight,
       0.1,
       1000
     );
-    this.camera.position.set(0, 10, 20);
-    this.camera.lookAt(0, 0, 0);
+    this.camera.position.set(0, 15, 25);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
@@ -154,78 +222,110 @@ class ThreeScene {
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setClearColor(0x0a0e14, 0);
+    this.renderer.setClearColor(0x0a0a08, 0.3);
   }
 
   createTerrain() {
-    const geometry = new THREE.PlaneGeometry(100, 100, 64, 64);
+    const geometry = new THREE.PlaneGeometry(120, 120, 80, 80);
     const material = new THREE.MeshStandardMaterial({
-      color: 0xd0ff00,
-      wireframe: true,
+      color: 0x4a7c59,
+      wireframe: false,
+      flatShading: true,
       transparent: true,
-      opacity: 0.3,
-      emissive: 0xd0ff00,
-      emissiveIntensity: 0.2,
+      opacity: 0.6,
     });
 
     this.terrain = new THREE.Mesh(geometry, material);
     this.terrain.rotation.x = -Math.PI / 2;
-    this.terrain.position.y = -5;
+    this.terrain.position.y = -8;
     
     const positions = geometry.attributes.position;
     for (let i = 0; i < positions.count; i++) {
       const x = positions.getX(i);
       const y = positions.getY(i);
-      const wave = Math.sin(x * 0.1) * Math.cos(y * 0.1) * 2;
+      const wave = Math.sin(x * 0.08) * Math.cos(y * 0.08) * 3;
       positions.setZ(i, wave);
     }
     geometry.computeVertexNormals();
 
     this.scene.add(this.terrain);
+
+    // Add wireframe overlay
+    const wireframeGeo = geometry.clone();
+    const wireframeMat = new THREE.MeshBasicMaterial({
+      color: 0xd0ff00,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.2,
+    });
+    const wireframe = new THREE.Mesh(wireframeGeo, wireframeMat);
+    wireframe.rotation.x = -Math.PI / 2;
+    wireframe.position.y = -7.9;
+    this.scene.add(wireframe);
   }
 
-  createParticles() {
-    const particleCount = 1000;
-    const geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
+  createPlantHero() {
+    // Create a stylized 3D plant from geometric shapes
+    const plantGroup = new THREE.Group();
 
-    for (let i = 0; i < particleCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 100;
-      positions[i * 3 + 1] = Math.random() * 50;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 100;
+    // Stem
+    const stemGeo = new THREE.CylinderGeometry(0.3, 0.4, 8, 8);
+    const stemMat = new THREE.MeshStandardMaterial({
+      color: 0x4a7c59,
+      emissive: 0xd0ff00,
+      emissiveIntensity: 0.1,
+    });
+    const stem = new THREE.Mesh(stemGeo, stemMat);
+    stem.position.y = 4;
+    plantGroup.add(stem);
 
-      const color = new THREE.Color(0xd0ff00);
-      colors[i * 3] = color.r;
-      colors[i * 3 + 1] = color.g;
-      colors[i * 3 + 2] = color.b;
-    }
-
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-    const material = new THREE.PointsMaterial({
-      size: 0.3,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.6,
-      blending: THREE.AdditiveBlending,
+    // Leaves
+    const leafGeo = new THREE.SphereGeometry(1.5, 8, 8);
+    const leafMat = new THREE.MeshStandardMaterial({
+      color: 0x4a7c59,
+      emissive: 0xd0ff00,
+      emissiveIntensity: 0.2,
     });
 
-    this.particles = new THREE.Points(geometry, material);
-    this.scene.add(this.particles);
+    for (let i = 0; i < 5; i++) {
+      const leaf = new THREE.Mesh(leafGeo, leafMat);
+      const angle = (i / 5) * Math.PI * 2;
+      const height = 3 + i * 1.5;
+      leaf.position.set(
+        Math.cos(angle) * 2,
+        height,
+        Math.sin(angle) * 2
+      );
+      leaf.scale.set(1, 0.3, 1);
+      plantGroup.add(leaf);
+    }
+
+    // Flower on top
+    const flowerGeo = new THREE.SphereGeometry(1, 8, 8);
+    const flowerMat = new THREE.MeshStandardMaterial({
+      color: 0xffeb3b,
+      emissive: 0xd0ff00,
+      emissiveIntensity: 0.4,
+    });
+    const flower = new THREE.Mesh(flowerGeo, flowerMat);
+    flower.position.y = 10;
+    plantGroup.add(flower);
+
+    plantGroup.position.set(8, 0, 0);
+    this.plantHero = plantGroup;
+    this.scene.add(plantGroup);
   }
 
   setupLights() {
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     this.scene.add(ambientLight);
 
     const pointLight = new THREE.PointLight(0xd0ff00, 2, 100);
     pointLight.position.set(0, 20, 10);
     this.scene.add(pointLight);
 
-    const pointLight2 = new THREE.PointLight(0xffeb3b, 1, 100);
-    pointLight2.position.set(-20, 10, -10);
+    const pointLight2 = new THREE.PointLight(0xffeb3b, 1, 80);
+    pointLight2.position.set(-15, 15, -10);
     this.scene.add(pointLight2);
   }
 
@@ -237,13 +337,29 @@ class ThreeScene {
       this.targetMousePos.y = -(e.clientY / window.innerHeight) * 2 + 1;
     });
 
+    // Easter egg: click to make plant dance
     document.addEventListener('click', () => {
-      if (this.particles) {
-        gsap.to(this.particles.rotation, {
-          y: this.particles.rotation.y + Math.PI * 0.5,
+      if (this.plantHero) {
+        this.clicks++;
+        gsap.to(this.plantHero.rotation, {
+          y: this.plantHero.rotation.y + Math.PI * 2,
           duration: 1,
-          ease: 'elastic.out(1, 0.5)',
+          ease: 'elastic.out(1, 0.3)',
         });
+        
+        gsap.to(this.plantHero.scale, {
+          x: 1.2,
+          y: 1.2,
+          z: 1.2,
+          duration: 0.3,
+          yoyo: true,
+          repeat: 1,
+          ease: 'power2.inOut',
+        });
+
+        if (this.clicks % 5 === 0) {
+          console.log('🌱 Plant is happy! Clicks:', this.clicks);
+        }
       }
     });
   }
@@ -255,44 +371,51 @@ class ThreeScene {
   }
 
   update(scrollProgress) {
-    this.time += CONFIG.idleAnimationSpeed;
+    this.time += 0.01;
     this.scrollProgress = scrollProgress;
 
-    this.mousePos.x += (this.targetMousePos.x - this.mousePos.x) * CONFIG.mouseInfluence;
-    this.mousePos.y += (this.targetMousePos.y - this.mousePos.y) * CONFIG.mouseInfluence;
+    // Smooth mouse following
+    this.mousePos.x += (this.targetMousePos.x - this.mousePos.x) * 0.1;
+    this.mousePos.y += (this.targetMousePos.y - this.mousePos.y) * 0.1;
 
+    // Plant hero follows mouse
+    if (this.plantHero) {
+      this.plantHero.rotation.y = this.mousePos.x * 0.3;
+      this.plantHero.rotation.x = this.mousePos.y * 0.2;
+      
+      // Breathing animation
+      const breathScale = 1 + Math.sin(this.time * 2) * 0.05;
+      this.plantHero.scale.y = breathScale;
+      
+      // Gentle sway
+      this.plantHero.position.x = 8 + Math.sin(this.time) * 0.5;
+    }
+
+    // Terrain animation
     if (this.terrain) {
       const positions = this.terrain.geometry.attributes.position;
       for (let i = 0; i < positions.count; i++) {
         const x = positions.getX(i);
         const y = positions.getY(i);
-        const wave = Math.sin(x * 0.1 + this.time * 10) * 
-                     Math.cos(y * 0.1 + this.time * 10) * 2;
+        const wave = Math.sin(x * 0.08 + this.time * 2) * 
+                     Math.cos(y * 0.08 + this.time * 2) * 3;
         positions.setZ(i, wave);
       }
       positions.needsUpdate = true;
-      this.terrain.rotation.z = this.time * 0.5;
     }
 
-    if (this.particles) {
-      this.particles.rotation.y = this.time * 2;
-      const positions = this.particles.geometry.attributes.position;
-      for (let i = 0; i < positions.count; i++) {
-        const y = positions.getY(i);
-        positions.setY(i, y + Math.sin(this.time * 10 + i) * 0.01);
-      }
-      positions.needsUpdate = true;
-    }
-
-    const targetY = 10 - scrollProgress * 50;
-    const targetZ = 20 - scrollProgress * 30;
+    // Camera dive through strata based on scroll
+    const targetY = 15 - scrollProgress * 60;
+    const targetZ = 25 - scrollProgress * 40;
+    const targetX = this.mousePos.x * 3;
+    
     this.camera.position.y += (targetY - this.camera.position.y) * 0.05;
     this.camera.position.z += (targetZ - this.camera.position.z) * 0.05;
+    this.camera.position.x += (targetX - this.camera.position.x) * 0.05;
     
-    this.camera.position.x += this.mousePos.x * 2;
     this.camera.lookAt(
       this.mousePos.x * 5,
-      -scrollProgress * 10,
+      -scrollProgress * 15,
       0
     );
   }
@@ -310,6 +433,137 @@ class ThreeScene {
 }
 
 // ============================================
+// PHOTO GALLERY
+// ============================================
+
+class PhotoGallery {
+  constructor() {
+    this.container = document.getElementById('photoGallery');
+    this.modal = document.getElementById('photo-modal');
+    this.modalImage = this.modal.querySelector('.modal-image');
+    this.modalVideo = this.modal.querySelector('.modal-video');
+    this.modalCaption = this.modal.querySelector('.modal-caption');
+    this.closeBtn = this.modal.querySelector('.modal-close');
+    this.prevBtn = this.modal.querySelector('.modal-prev');
+    this.nextBtn = this.modal.querySelector('.modal-next');
+    
+    this.photos = [];
+    this.currentIndex = 0;
+    
+    this.init();
+  }
+
+  init() {
+    this.loadPhotos();
+    this.setupModal();
+  }
+
+  loadPhotos() {
+    // Build photo array from events
+    for (const [eventName, photoIds] of Object.entries(PHOTO_EVENTS)) {
+      photoIds.forEach(id => {
+        this.photos.push({
+          id,
+          event: eventName,
+          src: `/assets/photos/${id}.webp`,
+          type: 'image'
+        });
+      });
+    }
+
+    // Render photo cards
+    this.photos.forEach((photo, index) => {
+      const card = document.createElement('div');
+      card.className = 'photo-card';
+      card.innerHTML = `
+        <img src="${photo.src}" alt="${photo.event}" loading="lazy">
+        <div class="photo-overlay">
+          <span class="event-name">${photo.event}</span>
+        </div>
+      `;
+      card.addEventListener('click', () => this.openModal(index));
+      this.container.appendChild(card);
+    });
+
+    // Add video card
+    const videoCard = document.createElement('div');
+    videoCard.className = 'photo-card';
+    videoCard.innerHTML = `
+      <video src="/assets/video/event.mp4" muted loop playsinline></video>
+      <div class="photo-overlay">
+        <span class="event-name">活动精彩瞬间</span>
+      </div>
+    `;
+    videoCard.addEventListener('click', () => this.openVideoModal());
+    this.container.appendChild(videoCard);
+  }
+
+  setupModal() {
+    this.closeBtn.addEventListener('click', () => this.closeModal());
+    this.modal.addEventListener('click', (e) => {
+      if (e.target === this.modal) this.closeModal();
+    });
+    
+    this.prevBtn.addEventListener('click', () => this.navigate(-1));
+    this.nextBtn.addEventListener('click', () => this.navigate(1));
+    
+    document.addEventListener('keydown', (e) => {
+      if (!this.modal.classList.contains('active')) return;
+      
+      if (e.key === 'Escape') this.closeModal();
+      if (e.key === 'ArrowLeft') this.navigate(-1);
+      if (e.key === 'ArrowRight') this.navigate(1);
+    });
+  }
+
+  openModal(index) {
+    this.currentIndex = index;
+    const photo = this.photos[index];
+    
+    this.modalImage.src = photo.src;
+    this.modalImage.alt = photo.event;
+    this.modalCaption.textContent = photo.event;
+    
+    this.modalImage.classList.add('active');
+    this.modalVideo.classList.remove('active');
+    this.modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  openVideoModal() {
+    this.modalVideo.src = '/assets/video/event.mp4';
+    this.modalCaption.textContent = '活动精彩瞬间';
+    
+    this.modalVideo.classList.add('active');
+    this.modalImage.classList.remove('active');
+    this.modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    
+    this.modalVideo.play().catch(() => {});
+  }
+
+  closeModal() {
+    this.modal.classList.remove('active');
+    this.modalVideo.pause();
+    this.modalVideo.src = '';
+    this.modalImage.src = '';
+    this.modalImage.classList.remove('active');
+    this.modalVideo.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  navigate(direction) {
+    if (this.modalVideo.classList.contains('active')) return;
+    
+    this.currentIndex += direction;
+    if (this.currentIndex < 0) this.currentIndex = this.photos.length - 1;
+    if (this.currentIndex >= this.photos.length) this.currentIndex = 0;
+    
+    this.openModal(this.currentIndex);
+  }
+}
+
+// ============================================
 // SCROLL MANAGEMENT
 // ============================================
 
@@ -318,7 +572,6 @@ class ScrollManager {
     this.screens = document.querySelectorAll('.screen');
     this.currentScreen = 0;
     this.isScrolling = false;
-    this.scrollTimeout = null;
 
     this.init();
   }
@@ -338,7 +591,6 @@ class ScrollManager {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
           this.currentScreen = Array.from(this.screens).indexOf(entry.target);
         }
       });
@@ -350,6 +602,7 @@ class ScrollManager {
   setupKeyboardNavigation() {
     document.addEventListener('keydown', (e) => {
       if (this.isScrolling) return;
+      if (document.getElementById('photo-modal').classList.contains('active')) return;
 
       switch (e.key) {
         case 'ArrowDown':
@@ -401,267 +654,83 @@ class ScrollManager {
     const targetScreen = this.screens[targetIndex];
     targetScreen.scrollIntoView({ behavior: 'smooth' });
 
-    clearTimeout(this.scrollTimeout);
-    this.scrollTimeout = setTimeout(() => {
+    setTimeout(() => {
       this.isScrolling = false;
     }, 1000);
   }
 }
 
 // ============================================
-// MEDIA MODAL
+// PARTICLE BURST (Final Screen)
 // ============================================
 
-class MediaModal {
+class ParticleBurst {
   constructor() {
-    this.modal = document.getElementById('media-modal');
-    this.modalImage = this.modal.querySelector('.modal-image');
-    this.modalVideo = this.modal.querySelector('.modal-video');
-    this.closeBtn = this.modal.querySelector('.modal-close');
-
+    this.container = document.getElementById('particleBurst');
+    this.particles = [];
+    this.canvas = document.createElement('canvas');
+    this.ctx = this.canvas.getContext('2d');
+    
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+    this.container.appendChild(this.canvas);
+    
     this.init();
   }
 
   init() {
-    document.querySelectorAll('.photo-item').forEach((item) => {
-      item.addEventListener('click', () => this.open(item));
-    });
-
-    this.closeBtn.addEventListener('click', () => this.close());
-    this.modal.addEventListener('click', (e) => {
-      if (e.target === this.modal) this.close();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.modal.classList.contains('active')) {
-        this.close();
-      }
-    });
-  }
-
-  open(item) {
-    const isVideo = item.classList.contains('video-item');
-    
-    if (isVideo) {
-      const video = item.querySelector('video');
-      this.modalVideo.src = video.src;
-      this.modalVideo.classList.add('active');
-      this.modalImage.classList.remove('active');
-      this.modalVideo.play().catch(() => {
-        // Video not loaded, ignore
-      });
-    } else {
-      const img = item.querySelector('img');
-      this.modalImage.src = img.src;
-      this.modalImage.alt = img.alt;
-      this.modalImage.classList.add('active');
-      this.modalVideo.classList.remove('active');
-    }
-
-    this.modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  }
-
-  close() {
-    this.modal.classList.remove('active');
-    this.modalVideo.pause();
-    this.modalVideo.src = '';
-    this.modalImage.src = '';
-    this.modalImage.classList.remove('active');
-    this.modalVideo.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-}
-
-// ============================================
-// LAZY LOADING
-// ============================================
-
-function setupLazyLoading() {
-  const images = document.querySelectorAll('img[loading="lazy"]');
-  const videos = document.querySelectorAll('video');
-
-  if ('loading' in HTMLImageElement.prototype) {
-    images.forEach((img) => {
-      img.src = img.src;
-    });
-  } else {
-    const imageObserver = new IntersectionObserver((entries) => {
+    // Check if we're at the closing section
+    const closingSection = document.getElementById('closing');
+    const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const img = entry.target;
-          img.src = img.src;
-          imageObserver.unobserve(img);
+        if (entry.isIntersecting && !this.triggered) {
+          this.trigger();
+          this.triggered = true;
         }
       });
-    });
-
-    images.forEach((img) => imageObserver.observe(img));
+    }, { threshold: 0.5 });
+    
+    observer.observe(closingSection);
   }
 
-  const videoObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      const video = entry.target;
-      if (entry.isIntersecting) {
-        video.play().catch(() => {
-          // Video not loaded or autoplay blocked, ignore
-        });
-      } else {
-        video.pause();
+  trigger() {
+    // Create burst particles
+    for (let i = 0; i < 100; i++) {
+      this.particles.push({
+        x: window.innerWidth / 2,
+        y: window.innerHeight / 2,
+        vx: (Math.random() - 0.5) * 15,
+        vy: (Math.random() - 0.5) * 15,
+        life: 1.0,
+        size: Math.random() * 8 + 2,
+      });
+    }
+    
+    this.animate();
+  }
+
+  animate() {
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    
+    this.particles.forEach((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.3; // Gravity
+      p.life -= 0.02;
+      
+      if (p.life > 0) {
+        this.ctx.fillStyle = `rgba(208, 255, 0, ${p.life})`;
+        this.ctx.beginPath();
+        this.ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        this.ctx.fill();
       }
     });
-  });
-
-  videos.forEach((video) => videoObserver.observe(video));
-}
-
-// ============================================
-// PLACEHOLDER QR CODES
-// ============================================
-
-function generatePlaceholderQR() {
-  const qrFrames = document.querySelectorAll('.qr-frame img');
-  
-  qrFrames.forEach((img, index) => {
-    if (!img.src || img.src.includes('qr-wechat.png') || img.src.includes('qr-group.png')) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 200;
-      canvas.height = 200;
-      const ctx = canvas.getContext('2d');
-      
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 200, 200);
-      
-      ctx.fillStyle = '#d0ff00';
-      ctx.font = 'bold 16px Arial';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      
-      const text = index === 0 ? '微信二维码\n占位符' : '社群二维码\n占位符';
-      const lines = text.split('\n');
-      lines.forEach((line, i) => {
-        ctx.fillText(line, 100, 90 + i * 25);
-      });
-      
-      ctx.strokeStyle = '#d0ff00';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(10, 10, 180, 180);
-      
-      for (let i = 0; i < 50; i++) {
-        const size = 5 + Math.random() * 10;
-        ctx.fillRect(
-          20 + Math.random() * 160,
-          20 + Math.random() * 160,
-          size,
-          size
-        );
-      }
-      
-      img.src = canvas.toDataURL();
+    
+    this.particles = this.particles.filter(p => p.life > 0);
+    
+    if (this.particles.length > 0) {
+      requestAnimationFrame(() => this.animate());
     }
-  });
-}
-
-// ============================================
-// PLACEHOLDER PHOTOS
-// ============================================
-
-function generatePlaceholderPhotos() {
-  const photoItems = document.querySelectorAll('.photo-item:not(.video-item) img');
-  
-  photoItems.forEach((img, index) => {
-    if (img.src.includes('placeholder-')) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 800;
-      canvas.height = 600;
-      const ctx = canvas.getContext('2d');
-      
-      const gradient = ctx.createLinearGradient(0, 0, 800, 600);
-      gradient.addColorStop(0, '#1a2332');
-      gradient.addColorStop(0.5, '#2a3f5f');
-      gradient.addColorStop(1, '#1a2332');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 800, 600);
-      
-      ctx.fillStyle = 'rgba(208, 255, 0, 0.1)';
-      for (let i = 0; i < 100; i++) {
-        ctx.beginPath();
-        ctx.arc(
-          Math.random() * 800,
-          Math.random() * 600,
-          Math.random() * 50,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      }
-      
-      ctx.fillStyle = '#d0ff00';
-      ctx.font = 'bold 48px Arial';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`活动照片 ${index + 1}`, 400, 250);
-      
-      ctx.font = '24px Arial';
-      ctx.fillStyle = '#8a9ba8';
-      const eventName = img.alt || '活动照片';
-      ctx.fillText(eventName, 400, 320);
-      
-      ctx.strokeStyle = 'rgba(208, 255, 0, 0.3)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 10; i++) {
-        ctx.strokeRect(
-          50 + i * 70,
-          100,
-          60,
-          400
-        );
-      }
-      
-      img.src = canvas.toDataURL();
-    }
-  });
-}
-
-// ============================================
-// VIDEO PLACEHOLDER
-// ============================================
-
-function setupVideoPlaceholder() {
-  const videoItem = document.querySelector('.video-item video');
-  if (videoItem && (!videoItem.src || videoItem.src.includes('event.mp4'))) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1920;
-    canvas.height = 1080;
-    const ctx = canvas.getContext('2d');
-    
-    ctx.fillStyle = '#0a0e14';
-    ctx.fillRect(0, 0, 1920, 1080);
-    
-    ctx.fillStyle = 'rgba(208, 255, 0, 0.05)';
-    for (let i = 0; i < 50; i++) {
-      ctx.beginPath();
-      ctx.arc(
-        Math.random() * 1920,
-        Math.random() * 1080,
-        Math.random() * 100,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
-    }
-    
-    ctx.fillStyle = '#d0ff00';
-    ctx.font = 'bold 72px Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('活动视频占位符', 960, 540);
-    
-    ctx.font = '36px Arial';
-    ctx.fillStyle = '#8a9ba8';
-    ctx.fillText('请替换为真实视频文件', 960, 640);
-    
-    videoItem.poster = canvas.toDataURL();
   }
 }
 
@@ -693,26 +762,21 @@ function hideLoadingScreen() {
 // ============================================
 
 function init() {
-  console.log('🚀 Initializing TuV Personal Talk Website...');
-  
-  generatePlaceholderQR();
-  generatePlaceholderPhotos();
-  setupVideoPlaceholder();
+  console.log('🌱 啊湫 TuV 个人演讲网站');
+  console.log('主题：景观建筑 × AI 科幻');
   
   new CustomCursor();
   new ThreeScene();
   new ScrollManager();
-  new MediaModal();
-  
-  setupLazyLoading();
+  new PhotoGallery();
+  new ParticleBurst();
   
   window.addEventListener('load', () => {
     hideLoadingScreen();
-    document.querySelector('#opening').classList.add('visible');
   });
 
-  console.log('✅ Website initialized successfully!');
-  console.log('WebGL:', CONFIG.enableWebGL ? 'Enabled' : 'Disabled (Fallback mode)');
+  console.log('✅ 网站初始化完成');
+  console.log('WebGL:', CONFIG.enableWebGL ? 'Enabled' : 'Disabled (Fallback)');
   console.log('Custom Cursor:', CONFIG.enableCustomCursor ? 'Enabled' : 'Disabled');
 }
 
