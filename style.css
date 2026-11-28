@@ -72,7 +72,7 @@ button, a, img, video { -webkit-user-drag: none; }
 
 .hero-left, .hero-right {
   position: absolute;
-  z-index: 2;
+  z-index: 6;
   top: 50%;
   transform: translateY(-50%);
   font-weight: 600;
@@ -88,7 +88,7 @@ button, a, img, video { -webkit-user-drag: none; }
 
 .hero-tags {
   position: absolute;
-  z-index: 2;
+  z-index: 6;
   left: 4.5vw;
   bottom: 7vh;
   font-size: 15px;
@@ -388,10 +388,10 @@ body.lite .menu-note { font-size: 14px; max-width: none; color: var(--mute); mar
   place-items: center;
   overflow: hidden;
 }
-.close-center { position: relative; z-index: 2; text-align: center; pointer-events: none; }
+.close-center { position: relative; z-index: 4; text-align: center; pointer-events: none; }
 .close-type { font-size: 9vw; }
 .close-sub { margin-top: 14px; font-size: 16px; font-weight: 500; }
-#close-stage { z-index: 3; }
+#close-stage { z-index: 1; }
 .close-foot {
   position: absolute;
   z-index: 5;
