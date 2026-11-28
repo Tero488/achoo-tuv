@@ -557,11 +557,10 @@ function heroScroll() {
   const travel = hero.offsetHeight - window.innerHeight;
   heroProgress = clamp((window.scrollY - hero.offsetTop) / Math.max(1, travel), 0, 1);
   const shift = heroProgress * 70;
-  document.querySelector('.hero-left').style.transform = `translateY(calc(-50% - ${shift}vh))`;
-  document.querySelector('.hero-right').style.transform = `translateY(calc(-50% - ${shift}vh))`;
+  const title = document.querySelector('.hero-left');
+  if (!lite) title.style.transform = `translateY(calc(-50% - ${shift}vh))`;
   const fade = String(clamp(1 - heroProgress * 1.35, 0, 1));
-  document.querySelector('.hero-left').style.opacity = fade;
-  document.querySelector('.hero-right').style.opacity = fade;
+  title.style.opacity = fade;
   document.querySelector('.hero-tags').style.opacity = fade;
 }
 

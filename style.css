@@ -100,21 +100,22 @@ button, a, img, video { -webkit-user-drag: none; }
   background: var(--bg);
 }
 
-.hero-left, .hero-right {
+.hero-left {
   position: absolute;
   z-index: 6;
   top: 50%;
+  left: 0;
+  right: 0;
   transform: translateY(-50%);
   font-weight: 600;
-  font-size: 11.4vw;
+  font-size: 13.2vw;
   line-height: 0.9;
   letter-spacing: -0.035em;
+  text-align: center;
   pointer-events: none;
 }
 
-.hero-left { left: 4.5vw; text-align: left; font-size: 13.2vw; }
-.hero-right { right: 4.5vw; text-align: right; }
-.hero-left .line, .hero-right .line { display: block; }
+.hero-left .line { display: block; }
 
 .hero-tags {
   position: absolute;
@@ -344,15 +345,15 @@ body.lite .stage { display: none; }
 body.lite .fallback { display: block; }
 body.lite #hero { height: auto; }
 body.lite .hero-sticky { position: relative; height: auto; padding: 18vh 6vw 8vh; overflow: visible; }
-body.lite .hero-left, body.lite .hero-right {
+body.lite .hero-left {
   position: relative;
   top: auto;
   left: auto;
   right: auto;
   transform: none;
-  font-size: 16vw;
+  font-size: 22vw;
+  text-align: center;
 }
-body.lite .hero-right { text-align: left; margin-top: 8px; }
 body.lite .hero-tags { position: relative; left: auto; bottom: auto; font-size: 14px; margin-top: 18px; max-width: none; }
 body.lite .community-grid { display: block; padding: 12vh 6vw 10vh; }
 body.lite .menu-col { display: block; min-height: 0; padding: 0; pointer-events: auto; }
