@@ -8,8 +8,8 @@ const EVENTS = [
   { name: '非正式客厅音乐会', note: '客厅里的音乐会', layout: 'rings', video: true },
   { name: '紫定不凡', note: 'MBTI 紫人局', layout: 'rolls' },
   { name: '三口入定', note: '品茶局', layout: 'fields' },
-  { name: '今晚必须拼完', note: '拼图桌游', layout: 'reveals' },
-  { name: '合影税已缴', note: '大合影', layout: 'trails' },
+  { name: '今晚必须拼完', note: '桌游', layout: 'reveals' },
+  { name: '一些瞬间', note: '大合影', layout: 'trails' },
 ];
 
 const PHOTOS = [
@@ -325,25 +325,31 @@ function layoutPose(name, i, n, time) {
     };
   }
   if (name === 'fields') {
-    const sx = rand(i, 1);
-    const sy = rand(i, 2);
-    const sz = rand(i, 3);
-    const cluster = i < 8;
-    const drift = Math.sin(time * 0.28 + i) * 5;
-    const far = !cluster;
-    const speck = far && i % 5 !== 0;
-    const w = cluster ? 84 + sx * 46 : speck ? 6 + sz * 8 : 16 + sz * 12;
+    const count = 5;
+    if (i >= count) return hidden((i % 2 ? 1 : -1) * (window.innerWidth * 0.72), ((i % 7) - 3) * 80);
+    const slots = [
+      [-0.5, -1],
+      [0.5, -1],
+      [-0.5, 0],
+      [0.5, 0],
+      [0, 1],
+    ];
+    const [col, row] = slots[i];
+    const gapY = 20;
+    const cardH = Math.round((window.innerHeight - 176 - gapY * 2) / 3);
+    const cardW = Math.round(cardH * 0.75);
+    const gapX = Math.round(Math.max(18, cardW * 0.12));
     return {
-      x: (cluster ? (sx - 0.42) * box.w * 0.28 : (-1.05 + sx * 1.52) * box.w) + drift,
-      y: cluster ? (sy - 0.5) * box.h * 0.38 : (sy - 0.5) * box.h * 0.94,
-      z: cluster ? 160 + sz * 30 : -40 - sz * 260,
-      rx: (sy - 0.5) * 6,
-      ry: (sx - 0.5) * 8,
-      rz: (sx - 0.5) * (cluster ? 7 : 18),
-      w,
-      h: w * (cluster ? 1.32 : 1.38),
-      blur: cluster ? 0 : 8,
-      radius: cluster ? 7 : 2,
+      x: col * (cardW + gapX) + window.innerWidth * 0.03,
+      y: row * (cardH + gapY) + Math.sin(time * 0.55 + i) * 4,
+      z: 20 - row * 4,
+      rx: 0,
+      ry: 0,
+      rz: 0,
+      w: cardW,
+      h: cardH,
+      blur: 0,
+      radius: 16,
       opacity: 1,
       ghost: 0,
     };
@@ -667,7 +673,7 @@ function buildFallback() {
     }
     identRoot.append(block);
   });
-  document.getElementById('opc-fallback').innerHTML = '<h2>2027 OPC 创新社区</h2><p>基于人才会客厅，和阅见社群结合。不只是工作，也把吃喝玩乐带进去。现在先把社群做起来，社区明年落地。</p>';
+  document.getElementById('opc-fallback').innerHTML = '<h2>阅见OPC社区</h2><p>基于人才会客厅，和阅见社群结合。不只是工作，也把吃喝玩乐带进去。现在先把社群做起来，社区明年落地。</p>';
   document.getElementById('close-fallback').innerHTML = '<h2>一起玩点真的</h2><p>见天地、见众生、见自己</p><p><a href="mailto:tan490050@gmail.com">tan490050@gmail.com</a></p>';
   if (lite) {
     const opc = document.getElementById('opc');

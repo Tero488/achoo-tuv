@@ -439,9 +439,9 @@ function generatePlaceholderPhotos() {
 
 ### 自造内容
 - **活动名称**（3个）：
-  - 午后茶香时光（茶会活动）
-  - 拼图桌游之夜（桌游活动）
-  - 集体照留念（大合照）
+  - 三口入定（品茶局）
+  - 今晚必须拼完（桌游）
+  - 一些瞬间（大合影）
 - **英文标题**：WHO AM I, COMMUNITY, VISION 2027, LET'S CONNECT
 
 ## 🎓 技术亮点总结
