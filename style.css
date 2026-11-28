@@ -421,7 +421,8 @@ body.lite .menu-note { font-size: 14px; max-width: none; color: var(--mute); mar
   max-width: 300px;
 }
 .pill-link {
-  margin-top: 22px;
+  display: inline-flex;
+  margin-top: 36px;
   width: fit-content;
   background: #111;
   color: #fff;
