@@ -168,7 +168,9 @@ function applyCard(card, dt, snap) {
   el.style.opacity = String(clamp(val.opacity, 0, 1));
   el.style.filter = val.blur > 0.4 ? `blur(${val.blur}px)` : 'none';
   el.style.zIndex = String(1000 + Math.round(val.z));
-  el.style.transform = `translate3d(${val.x}px, ${val.y}px, ${val.z}px) translate(-50%, -50%) rotateX(${val.rx}deg) rotateY(${val.ry}deg) rotateZ(${val.rz}deg)`;
+  const parX = lite ? 0 : pointer.x * 14;
+  const parY = lite ? 0 : pointer.y * 8;
+  el.style.transform = `translate3d(${val.x + parX}px, ${val.y + parY}px, ${val.z}px) translate(-50%, -50%) rotateX(${val.rx - pointer.y * 4}deg) rotateY(${val.ry + pointer.x * 5}deg) rotateZ(${val.rz}deg)`;
   card.ghost.style.transform = `translate3d(${val.ghost}px, 0, 0)`;
   card.ghost.style.opacity = Math.abs(val.ghost) > 2 ? String(Math.min(0.62, Math.abs(val.ghost) / 48)) : '0';
   el.style.pointerEvents = val.opacity < 0.15 || val.w < 24 ? 'none' : 'auto';
@@ -210,8 +212,46 @@ function heroPose(i, n, time, progress) {
 }
 
 function stageBox() {
-  const r = commStage.getBoundingClientRect();
-  return { w: r.width || 720, h: r.height || 900 };
+  return { w: window.innerWidth * 0.46, h: window.innerHeight * 0.9 };
+}
+
+function orbitPose(i, time) {
+  if (i >= 12) return hidden();
+  const a = (i / 12) * Math.PI * 2 + time * 0.18;
+  const rx = window.innerWidth * 0.36;
+  const ry = window.innerHeight * 0.4;
+  return {
+    x: Math.cos(a) * rx,
+    y: Math.sin(a) * ry,
+    z: 20,
+    rx: 0,
+    ry: Math.sin(a) * 8,
+    rz: 0,
+    w: 108,
+    h: 146,
+    blur: 0,
+    radius: 8,
+    opacity: 1,
+    ghost: 0,
+  };
+}
+
+function beatPose(i, time) {
+  if (i >= 6) return hidden();
+  return {
+    x: (i - 2.5) * 150,
+    y: window.innerHeight * 0.36 + Math.sin(time * 0.8 + i) * 6,
+    z: 12,
+    rx: 0,
+    ry: 0,
+    rz: (i - 2.5) * 3,
+    w: 108,
+    h: 144,
+    blur: 0,
+    radius: 8,
+    opacity: 1,
+    ghost: 0,
+  };
 }
 
 function layoutPose(name, i, n, time) {
@@ -392,6 +432,8 @@ function closePose(i, time) {
   };
 }
 
+const pointer = { x: 0, y: 0 };
+const flyStage = document.getElementById('fly');
 const heroStage = document.getElementById('hero-stage');
 const commStage = document.getElementById('community-stage');
 const identStage = document.getElementById('ident-stage');
@@ -403,26 +445,48 @@ const IDENT_N = 30;
 const OPC_N = 24;
 const CLOSE_N = 14;
 
-const workSrc = (i) => `${BASE}${WORKS[i % WORKS.length]}`;
-const heroCards = Array.from({ length: HERO_N }, (_, i) => makeCard(heroStage, srcOf(PHOTOS[i % PHOTOS.length]), false));
-const commCards = Array.from({ length: COMM_N }, (_, i) => {
-  const video = i === 0;
-  return makeCard(commStage, video ? POSTER : srcOf(PHOTOS[i % PHOTOS.length]), video);
-});
-
-const identCards = lite ? [] : Array.from({ length: IDENT_N }, (_, i) => makeCard(identStage, AI_PHOTOS[i % AI_PHOTOS.length], false));
-const opcCards = lite ? [] : Array.from({ length: OPC_N }, (_, i) => makeCard(opcStage, OPC_PHOTOS[i % OPC_PHOTOS.length], false));
-const closeCards = lite ? [] : Array.from({ length: CLOSE_N }, (_, i) => makeCard(closeStage, OPC_PHOTOS[i % OPC_PHOTOS.length], false));
-if (!lite) {
-  paintPhotos(opcCards, OPC_PHOTOS);
-  paintPhotos(closeCards, OPC_PHOTOS);
-}
+const flyCards = lite ? [] : Array.from({ length: COMM_N }, (_, i) => makeCard(flyStage, OPC_PHOTOS[i % OPC_PHOTOS.length], i === 0));
+const heroCards = [];
+const commCards = flyCards;
+const identCards = [];
+const opcCards = [];
+const closeCards = [];
 
 let active = 0;
 let prev = 0;
 let switchedAt = 0;
 let heroProgress = 0;
-let identityShown = -1;
+let page = -1;
+let booted = false;
+
+function shiftX(pose, dx) {
+  pose.x += dx;
+  return pose;
+}
+
+function pagePose(i, time, since) {
+  if (page <= 0) return heroPose(i, COMM_N, time, 0.2);
+  if (page === 1) return hidden((i % 2 ? 1 : -1) * 980, (i - 20) * 24);
+  if (page === 2) return shiftX(gridPose(i, time, ID_LOOK[1], 16, 4), window.innerWidth * 0.2);
+  if (page === 3) return orbitPose(i, time);
+  if (page === 4) return hidden((i % 2 ? 1 : -1) * 1100, -200);
+  if (page === 5) return beatPose(i, time);
+  if (page >= 6 && page <= 11) {
+    const delay = i * 0.012;
+    const name = since < delay ? EVENTS[prev].layout : EVENTS[active].layout;
+    return shiftX(layoutPose(name, i, COMM_N, time), window.innerWidth * 0.22);
+  }
+  if (page === 12) return hidden(0, 720);
+  return closePose(i, time);
+}
+
+function pagePhotos(index) {
+  if (index <= 0 || index === 5 || index === 13) return OPC_PHOTOS;
+  if (index === 2) return SHOP_PHOTOS;
+  if (index === 3) return AI_PHOTOS;
+  if (index >= 6 && index <= 11) return EVENT_PHOTOS[EVENTS[index - 6].layout];
+  return [];
+}
 
 function setLayout(index) {
   const next = clamp(index, 0, EVENTS.length - 1);
@@ -454,54 +518,13 @@ function frame(now) {
   last = now;
   const time = now / 1000;
   if (!lite) {
-    heroCards.forEach((card, i) => {
-      aim(card, heroPose(i, HERO_N, time, heroProgress));
-      applyCard(card, dt, false);
-    });
     const since = (now - switchedAt) / 1000;
-    commCards.forEach((card, i) => {
-      const delay = i * 0.02;
-      const name = since < delay ? EVENTS[prev].layout : EVENTS[active].layout;
-      const pose = layoutPose(name, i, COMM_N, time);
-      if (name === 'rolls' && Math.abs(pose.y - card.springs.y.x) > 240) card.springs.y.set(pose.y);
-      aim(card, pose);
-      applyCard(card, dt, false);
-    });
-    const idn = identityIndex();
-    document.querySelectorAll('.ident-panel').forEach((panel, i) => {
-      panel.classList.toggle('show', i === idn);
-    });
-    const identRect = document.getElementById('identities').getBoundingClientRect();
-    const seeingIdent = identRect.top < window.innerHeight * 0.62 && identRect.bottom > window.innerHeight * 0.38;
-    if (idn !== identityShown) {
-      identityShown = idn;
-      if (IDENT_SETS[idn].length) paintPhotos(identCards, IDENT_SETS[idn]);
-      if (seeingIdent) {
-        const title = document.querySelector(`.ident-panel[data-i="${idn}"] h2`);
-        if (title) revealChars(title);
+    flyCards.forEach((card, i) => {
+      const pose = pagePose(i, time, since);
+      if (page >= 6 && page <= 11 && EVENTS[active].layout === 'rolls' && Math.abs(pose.y - card.springs.y.x) > 240) {
+        card.springs.y.set(pose.y);
       }
-    } else if (seeingIdent && !document.querySelector(`.ident-panel[data-i="${idn}"] h2`)?.dataset.raw) {
-      const title = document.querySelector(`.ident-panel[data-i="${idn}"] h2`);
-      if (title) revealChars(title);
-    }
-    const closeRect = document.getElementById('close').getBoundingClientRect();
-    if (!window.__closeShown && closeRect.top < window.innerHeight * 0.72) {
-      window.__closeShown = true;
-      revealChars(document.getElementById('close-title'));
-    }
-    const look = ID_LOOK[idn];
-    const identSet = IDENT_SETS[idn];
-    const identCount = identSet.length ? Math.min(18, identSet.length * 3) : 0;
-    identCards.forEach((card, i) => {
-      aim(card, gridPose(i, time, look, identCount, identCount > 12 ? 5 : 4));
-      applyCard(card, dt, false);
-    });
-    opcCards.forEach((card, i) => {
-      aim(card, gridPose(i, time, ID_LOOK[0], 12, 4));
-      applyCard(card, dt, false);
-    });
-    closeCards.forEach((card, i) => {
-      aim(card, closePose(i, time));
+      aim(card, pose);
       applyCard(card, dt, false);
     });
   }
@@ -513,7 +536,7 @@ function openLightbox(card) {
   const img = box.querySelector('img');
   const video = box.querySelector('video');
   box.hidden = false;
-  if (card.video) {
+  if (card.el.dataset.video === '1') {
     box.classList.add('show-video');
     img.removeAttribute('src');
     video.src = VIDEO;
@@ -522,7 +545,7 @@ function openLightbox(card) {
     box.classList.remove('show-video');
     video.pause();
     video.removeAttribute('src');
-    img.src = card.photo;
+    img.src = card.face.src;
   }
 }
 
@@ -548,9 +571,10 @@ function buildMenu() {
     btn.type = 'button';
     btn.dataset.label = event.name;
     btn.textContent = event.name;
-    btn.addEventListener('mouseenter', () => setLayout(i));
-    btn.addEventListener('focus', () => setLayout(i));
-    btn.addEventListener('click', () => setLayout(i));
+    const go = () => showPage(6 + i);
+    btn.addEventListener('mouseenter', go);
+    btn.addEventListener('focus', go);
+    btn.addEventListener('click', go);
     li.append(btn);
     menu.append(li);
   });
@@ -660,7 +684,8 @@ function bootLoader() {
       clearInterval(timer);
       loader.classList.add('out');
       setTimeout(() => { loader.style.display = 'none'; }, 420);
-      splitLines();
+      booted = true;
+      document.querySelectorAll('#hero [data-split]').forEach((el) => revealChars(el));
     }
     count.textContent = String(n);
   }, 30);
@@ -711,25 +736,54 @@ function pageFromScroll() {
 }
 
 function showPage(index) {
-  const page = clamp(index, 0, 12);
-  const behavior = 'smooth';
-  if (page === 0) {
-    document.getElementById('hero').scrollIntoView({ behavior });
+  if (lite) {
+    const ids = ['hero', 'identities', 'identities', 'identities', 'identities', 'beat', 'community', 'community', 'community', 'community', 'community', 'community', 'opc', 'close'];
+    document.getElementById(ids[clamp(index, 0, 13)])?.scrollIntoView({ behavior: 'smooth' });
     return;
   }
-  if (page <= 4) {
-    const el = document.getElementById('identities');
-    const travel = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.offsetTop + ((page - 1) / 3) * travel + 4, behavior });
-    return;
+  const next = clamp(index, 0, 13);
+  if (next === page) return;
+  page = next;
+  document.querySelectorAll('main > section').forEach((section) => section.classList.remove('on'));
+  const ident = document.getElementById('identities');
+  ident.classList.remove('lay-left', 'lay-right', 'lay-orbit', 'lay-bleed');
+  let sectionId = 'hero';
+  if (page >= 1 && page <= 4) sectionId = 'identities';
+  else if (page === 5) sectionId = 'beat';
+  else if (page >= 6 && page <= 11) sectionId = 'community';
+  else if (page === 12) sectionId = 'opc';
+  else if (page === 13) sectionId = 'close';
+  document.getElementById(sectionId).classList.add('on');
+  const backs = ['light', 'light', 'light', 'light', 'photo-hall', 'light', 'dark', 'dark', 'dark', 'dark', 'dark', 'dark', 'photo-opc', 'light'];
+  const backdrop = document.getElementById('backdrop');
+  backdrop.className = backs[page];
+  const hallShot = `${BASE}assets/photos/179dc240d900c83a37d30bab82ce397d.webp`;
+  const opcShot = `${BASE}assets/photos/ee0e896cf3dbfde0e1403a121008016b.webp`;
+  if (page === 4) backdrop.style.backgroundImage = `linear-gradient(90deg, rgba(17,17,17,.84), rgba(17,17,17,.28) 68%), url("${hallShot}")`;
+  else if (page === 12) backdrop.style.backgroundImage = `linear-gradient(180deg, rgba(17,17,17,.18), rgba(17,17,17,.78)), url("${opcShot}")`;
+  else backdrop.style.backgroundImage = '';
+  document.body.classList.toggle('dark', page === 4 || (page >= 6 && page <= 12));
+  if (page >= 1 && page <= 4) {
+    ident.classList.add(['lay-left', 'lay-right', 'lay-orbit', 'lay-bleed'][page - 1]);
+    document.querySelectorAll('.ident-panel').forEach((panel, i) => panel.classList.toggle('show', i === page - 1));
+    const title = document.querySelector(`.ident-panel[data-i="${page - 1}"] h2`);
+    if (title) revealChars(title);
   }
-  if (page <= 10) {
-    document.getElementById('community').scrollIntoView({ behavior });
-    setLayout(page - 5);
-    return;
+  if (page >= 6 && page <= 11) {
+    const ev = page - 6;
+    if (ev !== active || !switchedAt) {
+      prev = active;
+      active = ev;
+      switchedAt = performance.now();
+    }
+    paintMenu();
   }
-  if (page === 11) document.getElementById('opc').scrollIntoView({ behavior });
-  else document.getElementById('close').scrollIntoView({ behavior });
+  const photos = pagePhotos(page);
+  if (photos.length) paintPhotos(flyCards, photos, page === 7 ? 0 : -1);
+  if (page === 0 && booted) document.querySelectorAll('#hero [data-split]').forEach((el) => revealChars(el));
+  if (page === 5) revealChars(document.querySelector('#beat h2'));
+  if (page === 12) revealChars(document.querySelector('#opc h2'));
+  if (page === 13) revealChars(document.getElementById('close-title'));
 }
 
 function bindPaging() {
@@ -738,7 +792,7 @@ function bindPaging() {
     const now = performance.now();
     if (now < lock) return;
     lock = now + 680;
-    showPage(pageFromScroll() + dir);
+    showPage(page + dir);
   };
   window.addEventListener('wheel', (e) => {
     if (!document.getElementById('lightbox').hidden) return;
@@ -773,12 +827,29 @@ bindClicks(commCards);
 bindClicks(identCards);
 bindClicks(opcCards);
 bindClicks(closeCards);
-setLayout(0);
+showPage(0);
 bindPaging();
+document.querySelectorAll('.nav a').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    if (lite) return;
+    event.preventDefault();
+    const to = { '#hero': 0, '#identities': 1, '#community': 6, '#opc': 12, '#close': 13 };
+    showPage(to[link.getAttribute('href')] ?? 0);
+  });
+});
+const cursor = document.getElementById('cursor');
+window.addEventListener('pointermove', (event) => {
+  pointer.x = event.clientX / window.innerWidth - 0.5;
+  pointer.y = event.clientY / window.innerHeight - 0.5;
+  cursor.style.left = `${event.clientX}px`;
+  cursor.style.top = `${event.clientY}px`;
+  cursor.classList.toggle('hot', event.target.closest('.card'));
+});
 bootLoader();
 window.addEventListener('scroll', heroScroll, { passive: true });
 heroScroll();
 requestAnimationFrame(frame);
 
-window.__setLayout = setLayout;
+window.__setLayout = (index) => showPage(6 + index);
+window.__showPage = showPage;
 window.__layout = () => active;
