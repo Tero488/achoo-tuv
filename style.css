@@ -112,7 +112,7 @@ button, a, img, video { -webkit-user-drag: none; }
   pointer-events: none;
 }
 
-.hero-left { left: 4.5vw; text-align: left; }
+.hero-left { left: 4.5vw; text-align: left; font-size: 13.2vw; }
 .hero-right { right: 4.5vw; text-align: right; }
 .hero-left .line, .hero-right .line { display: block; }
 
@@ -533,8 +533,44 @@ body:not(.lite) .ident-panel.show {
   bottom: 0;
   display: flex;
 }
-body:not(.lite) #identities.lay-left .ident-panel.show { right: 0; width: 42%; padding-right: 5vw; }
-body:not(.lite) #identities.lay-right .ident-panel.show { left: 0; width: 42%; padding-left: 5vw; }
+body:not(.lite) #identities.lay-left {
+  --side: min(46vw, calc(64vh * 1024 / 819));
+  --gap: clamp(48px, 4.6vw, 96px);
+  --copy: clamp(300px, 28vw, 560px);
+}
+body:not(.lite) #identities.lay-right {
+  --side: min(36vw, calc(70vh * 768 / 1024));
+  --gap: clamp(28px, 3.2vw, 72px);
+  --copy: min(26vw, 32rem);
+}
+body:not(.lite) #identities.lay-left .ident-panel.show {
+  left: calc((100vw - var(--side) - var(--gap) - var(--copy)) / 2 + var(--side) + var(--gap));
+  width: var(--copy);
+  right: auto;
+  padding: 0;
+}
+body:not(.lite) #identities.lay-right .ident-panel.show {
+  left: calc((100vw - var(--side) - var(--gap) - var(--copy)) / 2);
+  width: var(--copy);
+  right: auto;
+  padding: 0;
+  align-items: flex-end;
+  text-align: right;
+}
+body:not(.lite) #identities.lay-left .ident-panel.show h2,
+body:not(.lite) #identities.lay-right .ident-panel.show h2 {
+  max-width: 100%;
+}
+body:not(.lite) #identities.lay-left .ident-panel.show h2 { font-size: clamp(56px, 5.6vw, 128px); }
+body:not(.lite) #identities.lay-right .ident-panel.show h2 { font-size: clamp(64px, 6.4vw, 148px); }
+body:not(.lite) #identities.lay-left .ident-panel.show p,
+body:not(.lite) #identities.lay-right .ident-panel.show p {
+  font-size: clamp(16px, 1.25vw, 24px);
+  max-width: 100%;
+  margin-top: 0.85em;
+}
+body:not(.lite) #identities.lay-left .ident-panel.show p { max-width: 14em; }
+body:not(.lite) #identities.lay-right .ident-panel.show .pill-link { margin-left: auto; }
 body:not(.lite) #identities.lay-orbit .ident-panel.show {
   left: 50%;
   top: 50%;
@@ -579,7 +615,7 @@ body:not(.lite) .opc-copy .pill-link { background: #fff; color: #111; }
 }
 .side-tilt {
   position: absolute;
-  inset: 12px;
+  inset: clamp(12px, 1.15vh, 22px);
   transform: rotateX(calc(var(--py, 0) * -6deg)) rotateY(calc(var(--px, 0) * 8deg));
   transition: transform 0.45s ease;
 }
@@ -598,22 +634,51 @@ body:not(.lite) #identities.lay-right .side-poster {
 }
 body:not(.lite) #identities.lay-left .side-portrait {
   display: block;
-  left: 6.5vw;
-  width: min(520px, 38vw);
+  overflow: hidden;
+  left: calc((100vw - var(--side) - var(--gap) - var(--copy)) / 2);
+  width: var(--side);
   aspect-ratio: 1024 / 819;
 }
 body:not(.lite) #identities.lay-left .side-portrait img {
   position: absolute;
-  inset: 12px;
-  width: calc(100% - 24px);
-  height: calc(100% - 24px);
+  inset: clamp(12px, 1.15vh, 22px);
+  width: calc(100% - 2 * clamp(12px, 1.15vh, 22px));
+  height: calc(100% - 2 * clamp(12px, 1.15vh, 22px));
+  object-fit: cover;
 }
 body:not(.lite) #identities.lay-right .side-poster {
   display: block;
-  right: 6vw;
-  width: min(400px, 30vw);
+  right: calc((100vw - var(--side) - var(--gap) - var(--copy)) / 2);
+  width: var(--side);
   aspect-ratio: 768 / 1024;
   perspective: 900px;
+}
+.side-ghost { display: none; }
+body:not(.lite) #identities.lay-left .side-ghost[data-for="student"],
+body:not(.lite) #identities.lay-right .side-ghost[data-for="founder"] {
+  display: block;
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(140px, 26vh, 380px);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(17, 17, 17, 0.16);
+  pointer-events: none;
+  user-select: none;
+}
+body:not(.lite) #identities.lay-left .side-ghost[data-for="student"] {
+  right: -0.5vw;
+  top: 58%;
+  transform: translateY(-50%);
+  font-size: clamp(120px, 20vh, 280px);
+}
+body:not(.lite) #identities.lay-right .side-ghost[data-for="founder"] {
+  left: 2vw;
+  transform: translateY(-46%);
 }
 body.lite .fallback-portrait {
   display: block;
