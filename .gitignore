@@ -29,5 +29,5 @@ dist-ssr/
 logs
 *.log
 
-# Screenshots (optional, can be tracked)
-screenshots/
+# Screenshots (tracked for documentation)
+# screenshots/
