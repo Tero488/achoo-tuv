@@ -74,8 +74,17 @@
     <section id="identities">
       <div class="ident-sticky">
         <div class="stage" id="ident-stage"></div>
-        <div class="side-portrait">
-          <img src="./assets/photos/avatar-anime.jpg" alt="啊湫" width="1024" height="819" decoding="async" fetchpriority="high">
+        <div class="side-portrait" id="interest-portrait">
+          <button type="button" class="portrait-hit" aria-describedby="portrait-hint">
+            <img src="./assets/photos/avatar-anime.jpg" alt="啊湫" width="1024" height="819" decoding="async" fetchpriority="high">
+            <span class="portrait-hint" id="portrait-hint">点击摇一摇</span>
+          </button>
+          <div class="interest-tags" hidden>
+            <button type="button" class="interest-tag" data-interest="art">美术生</button>
+            <button type="button" class="interest-tag" data-interest="rap">说唱爱好者</button>
+            <button type="button" class="interest-tag" data-interest="game">游戏</button>
+            <button type="button" class="interest-tag" data-interest="podcast">播客主</button>
+          </div>
         </div>
         <aside class="side-poster" aria-label="阅方咖啡">
           <div class="side-tilt">
@@ -166,6 +175,20 @@
     <button class="lightbox-close" type="button" aria-label="关闭">×</button>
     <img alt="">
     <video controls playsinline></video>
+  </div>
+
+  <div id="interest-box" hidden>
+    <div class="interest-dialog" role="dialog" aria-modal="true" aria-labelledby="interest-heading">
+      <button type="button" class="interest-close" aria-label="关闭">×</button>
+      <p class="interest-kicker" id="interest-kicker"></p>
+      <h2 class="interest-heading" id="interest-heading"></h2>
+      <div class="interest-stage"></div>
+      <div class="interest-pager" hidden>
+        <button type="button" data-dir="-1">上一幅</button>
+        <span class="interest-count"></span>
+        <button type="button" data-dir="1">下一幅</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="/main.js"></script>
