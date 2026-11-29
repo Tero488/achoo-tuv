@@ -643,6 +643,201 @@ function paintMenu() {
 const _set = setLayout;
 setLayout = (index) => { _set(index); paintMenu(); };
 
+const INTEREST = {
+  art: {
+    kicker: '美术生',
+    images: ['art-1.jpg', 'art-2.jpg', 'art-3.jpg'],
+  },
+  rap: {
+    kicker: '说唱爱好者',
+    images: ['rap-stage.jpg'],
+  },
+  podcast: {
+    kicker: '播客主',
+    title: '穷开心与富内耗',
+    images: ['podcast-cover.jpg'],
+  },
+  game: {
+    kicker: '游戏',
+    videos: [
+      { src: 'game-1.mp4', poster: 'game-1-poster.jpg' },
+      { src: 'game-2.mp4', poster: 'game-2-poster.jpg' },
+    ],
+  },
+};
+
+let interestKind = '';
+let interestIndex = 0;
+let interestFocus = null;
+let interestScroll = 0;
+
+function interestUrl(file) {
+  return `${BASE}interest/${file}`;
+}
+
+function interestBox() {
+  return document.getElementById('interest-box');
+}
+
+function pauseInterestMedia() {
+  interestBox().querySelectorAll('video').forEach((video) => {
+    video.pause();
+  });
+}
+
+function renderInterest() {
+  const box = interestBox();
+  const data = INTEREST[interestKind];
+  const kicker = document.getElementById('interest-kicker');
+  const heading = document.getElementById('interest-heading');
+  const stage = box.querySelector('.interest-stage');
+  const pager = box.querySelector('.interest-pager');
+  pauseInterestMedia();
+  kicker.textContent = data.kicker;
+  heading.textContent = data.title || '';
+  stage.replaceChildren();
+  if (data.videos) {
+    pager.hidden = true;
+    const grid = document.createElement('div');
+    grid.className = 'interest-videos';
+    data.videos.forEach((item) => {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'none';
+      video.poster = interestUrl(item.poster);
+      video.src = interestUrl(item.src);
+      grid.append(video);
+    });
+    stage.append(grid);
+    return;
+  }
+  const images = data.images;
+  const many = images.length > 1;
+  pager.hidden = !many;
+  if (many) {
+    interestIndex = Math.max(0, Math.min(images.length - 1, interestIndex));
+    pager.querySelector('[data-dir="-1"]').disabled = interestIndex === 0;
+    pager.querySelector('[data-dir="1"]').disabled = interestIndex === images.length - 1;
+    pager.querySelector('.interest-count').textContent = `${interestIndex + 1} / ${images.length}`;
+  }
+  const img = document.createElement('img');
+  img.src = interestUrl(images[many ? interestIndex : 0]);
+  img.alt = data.title || data.kicker;
+  stage.append(img);
+}
+
+function openInterest(kind, opener) {
+  interestKind = kind;
+  interestIndex = 0;
+  interestFocus = opener || document.activeElement;
+  interestScroll = window.scrollY;
+  const box = interestBox();
+  box.hidden = false;
+  document.body.classList.add('interest-lock');
+  renderInterest();
+  box.querySelector('.interest-close').focus();
+}
+
+function closeInterest() {
+  const box = interestBox();
+  if (box.hidden) return;
+  pauseInterestMedia();
+  box.hidden = true;
+  document.body.classList.remove('interest-lock');
+  window.scrollTo(0, interestScroll);
+  if (interestFocus && interestFocus.focus) interestFocus.focus();
+}
+
+function stepInterest(dir) {
+  if (interestKind !== 'art') return;
+  interestIndex += dir;
+  renderInterest();
+}
+
+function bindInterest(root) {
+  if (!root) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const button = root.querySelector('.portrait-hit');
+  const tags = root.querySelector('.interest-tags');
+  const hint = root.querySelector('.portrait-hint');
+  let opened = false;
+  let busy = false;
+
+  const showTags = (animate) => {
+    tags.hidden = false;
+    const nodes = [...tags.querySelectorAll('.interest-tag')];
+    if (!animate) {
+      gsap.set(nodes, { y: 0, opacity: 1, rotation: 0 });
+      return;
+    }
+    const spins = [-7, 5, -4, 6];
+    const rests = [-3, 2, -2, 3];
+    gsap.fromTo(nodes, {
+      y: root.classList.contains('lite-portrait') ? -28 : -64,
+      opacity: 0,
+      rotation: (index) => spins[index],
+    }, {
+      y: 0,
+      opacity: 1,
+      rotation: (index) => rests[index],
+      duration: 0.92,
+      stagger: 0.07,
+      ease: 'bounce.out',
+    });
+  };
+
+  const finishOpen = () => {
+    root.classList.remove('jolt', 'jolt-soft');
+    if (opened) return;
+    opened = true;
+    button.classList.add('used');
+    if (hint) hint.hidden = true;
+    showTags(!reduce);
+    busy = false;
+  };
+
+  if (reduce) {
+    button.classList.add('used');
+    if (hint) hint.hidden = true;
+    root.classList.add('interest-held');
+    showTags(false);
+    opened = true;
+  }
+
+  button.addEventListener('click', () => {
+    if (reduce || busy) return;
+    root.classList.add('interest-held');
+    if (!opened) {
+      busy = true;
+      root.classList.add('jolt');
+      const done = (event) => {
+        if (event && event.target !== root && event.target !== button) return;
+        if (event && event.animationName && !String(event.animationName).includes('snow-jolt')) return;
+        root.removeEventListener('animationend', done);
+        finishOpen();
+      };
+      root.addEventListener('animationend', done);
+      window.setTimeout(() => {
+        root.removeEventListener('animationend', done);
+        finishOpen();
+      }, 900);
+      return;
+    }
+    root.classList.remove('jolt-soft');
+    void root.offsetWidth;
+    root.classList.add('jolt-soft');
+    window.setTimeout(() => root.classList.remove('jolt-soft'), 500);
+  });
+
+  tags.querySelectorAll('.interest-tag').forEach((tag) => {
+    tag.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openInterest(tag.dataset.interest, tag);
+    });
+  });
+}
+
 function buildFallback() {
   const hero = document.getElementById('hero-fallback');
   const grid = document.createElement('div');
@@ -689,13 +884,12 @@ function buildFallback() {
     block.className = 'ident-block';
     block.innerHTML = `<h2>${title}</h2><p>${text}</p>`;
     if (i === 0) {
-      const img = document.createElement('img');
-      img.src = AVATAR;
-      img.alt = title;
-      img.width = 1024;
-      img.height = 819;
-      img.className = 'fallback-portrait';
-      block.append(img);
+      const clone = document.getElementById('interest-portrait').cloneNode(true);
+      clone.removeAttribute('id');
+      clone.classList.add('lite-portrait');
+      clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+      block.append(clone);
+      bindInterest(clone);
     } else if (i === 1) {
       block.append(document.querySelector('.side-poster').cloneNode(true));
     } else {
@@ -1150,7 +1344,7 @@ function bindPaging() {
   };
   window.addEventListener('wheel', (e) => {
     if (introBlocking()) { e.preventDefault(); return; }
-    if (!document.getElementById('lightbox').hidden) return;
+    if (!document.getElementById('lightbox').hidden || !interestBox().hidden) { e.preventDefault(); return; }
     if (lite) return;
     e.preventDefault();
     if (Math.abs(e.deltaY) < 16) return;
@@ -1159,6 +1353,27 @@ function bindPaging() {
   document.addEventListener('keydown', (e) => {
     if (introBlocking()) return;
     const box = document.getElementById('lightbox');
+    const interest = interestBox();
+    if (!interest.hidden) {
+      if (e.key === 'Escape') closeInterest();
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        if (interestKind === 'art') stepInterest(e.key === 'ArrowRight' ? 1 : -1);
+        e.preventDefault();
+      }
+      if (e.key === 'Tab') {
+        const nodes = [...interest.querySelectorAll('button, video, a[href]')].filter((el) => !el.disabled && !el.closest('[hidden]'));
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (first && e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (last && !e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
     if (!box.hidden) {
       if (e.key === 'Escape') closeLightbox();
       return;
@@ -1174,10 +1389,20 @@ document.querySelector('.lightbox-close').addEventListener('click', closeLightbo
 document.getElementById('lightbox').addEventListener('click', (e) => {
   if (e.target.id === 'lightbox') closeLightbox();
 });
+interestBox().addEventListener('click', (event) => {
+  if (event.target.id === 'interest-box') closeInterest();
+});
+interestBox().querySelector('.interest-close').addEventListener('click', closeInterest);
+interestBox().querySelector('.interest-pager').addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  stepInterest(Number(button.dataset.dir));
+});
 
 buildMenu();
 paintMenu();
 buildFallback();
+bindInterest(document.getElementById('interest-portrait'));
 bindClicks(heroCards);
 bindClicks(commCards);
 bindClicks(identCards);
@@ -1185,12 +1410,14 @@ bindClicks(opcCards);
 bindClicks(closeCards);
 showPage(0);
 bindPaging();
-document.querySelectorAll('.nav a').forEach((link) => {
+const PAGE_LINKS = { '#hero': 0, '#identities': 1, '#community': EVENT_START, '#opc': opcPage(), '#close': closePage() };
+document.querySelectorAll('.nav a, .pill-link').forEach((link) => {
   link.addEventListener('click', (event) => {
     if (lite) return;
+    const href = link.getAttribute('href');
+    if (!(href in PAGE_LINKS)) return;
     event.preventDefault();
-    const to = { '#hero': 0, '#identities': 1, '#community': EVENT_START, '#opc': opcPage(), '#close': closePage() };
-    showPage(to[link.getAttribute('href')] ?? 0);
+    showPage(PAGE_LINKS[href]);
   });
 });
 const cursor = document.getElementById('cursor');
@@ -1199,7 +1426,7 @@ window.addEventListener('pointermove', (event) => {
   pointer.y = event.clientY / window.innerHeight - 0.5;
   cursor.style.left = `${event.clientX}px`;
   cursor.style.top = `${event.clientY}px`;
-  cursor.classList.toggle('hot', event.target.closest('.card, .side-poster'));
+  cursor.classList.toggle('hot', event.target.closest('.card, .side-poster, .portrait-hit, .interest-tag, #interest-box button'));
   const tilt = document.querySelector('.side-tilt');
   if (tilt) {
     tilt.style.setProperty('--px', pointer.x.toFixed(3));
