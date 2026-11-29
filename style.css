@@ -473,14 +473,14 @@ body.lite .menu-note { font-size: 14px; max-width: none; color: var(--mute); mar
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 22px;
+  gap: 28px;
 }
 .close-foot img {
-  width: 92px;
-  height: 92px;
-  object-fit: cover;
-  background: #fff;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  width: 200px;
+  height: auto;
+  object-fit: contain;
+  background: transparent;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
 }
 .close-foot .mail { font-size: 16px; font-weight: 500; }
 
@@ -504,7 +504,7 @@ body.lite #opc .opc-copy p { color: #fff; }
 body.lite #opc .pill-link { background: #fff; color: #111; }
 body.lite #close { display: block; min-height: 0; padding: 8vh 6vw 10vh; }
 body.lite .close-center, body.lite .close-foot { position: relative; bottom: auto; z-index: 1; }
-body.lite .close-foot { margin: 28px 0 8px; justify-content: flex-start; }
+body.lite .close-foot { margin: 28px 0 8px; justify-content: center; flex-wrap: wrap; }
 body.lite .close-type, body.lite .opc-copy h2, body.lite .ident-fallback h2 { font-size: 36px; }
 body.lite .close-center { text-align: left; }
 body.lite .ident-block { margin-top: 36px; }
@@ -726,5 +726,6 @@ body:not(.lite) .close-center { z-index: 3; }
   .nav { left: 16px; right: 16px; top: 12px; }
   .nav-links a:not(.pill) { display: none; }
   .fallback-grid { grid-template-columns: 1fr 1fr; }
-  .close-foot { flex-wrap: wrap; padding: 0 20px; }
+  .close-foot { flex-wrap: wrap; justify-content: center; padding: 0 20px 16px; }
+  .close-foot img { width: min(220px, 74vw); }
 }
