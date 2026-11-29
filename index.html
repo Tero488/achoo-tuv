@@ -6,6 +6,7 @@
   <title>啊湫 TuV — WaytoAGI AI 切磋大会 2026</title>
   <meta name="description" content="啊湫个人演讲网站">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preload" as="image" href="./assets/video/intro-poster.jpg">
   <link rel="preload" as="image" href="./assets/photos/avatar-anime.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +16,19 @@
   <div id="loader" aria-hidden="true">
     <div class="loader-mark">湫</div>
     <div class="loader-count">0</div>
+  </div>
+
+  <div id="intro">
+    <video id="intro-video" src="./assets/video/intro.mp4" poster="./assets/video/intro-poster.jpg" preload="auto" playsinline disablepictureinpicture></video>
+    <button type="button" id="intro-start">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9.5v5h3.2L12 18.2V5.8L7.2 9.5H4z"/>
+        <path d="M15.2 9.2a4.2 4.2 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M17.4 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span>点击开始</span>
+    </button>
+    <button type="button" id="intro-skip">跳过</button>
   </div>
 
   <div id="backdrop" class="light"></div>

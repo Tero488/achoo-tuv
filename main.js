@@ -742,22 +742,98 @@ function splitLines() {
   });
 }
 
-function bootLoader() {
+function introBlocking() {
+  const intro = document.getElementById('intro');
+  return intro && !intro.classList.contains('out');
+}
+
+function finishBoot(animateHero) {
   const loader = document.getElementById('loader');
-  const count = loader.querySelector('.loader-count');
-  let n = 0;
-  const timer = setInterval(() => {
-    n += 17;
-    if (n >= 100) {
-      n = 100;
-      clearInterval(timer);
-      loader.classList.add('out');
-      setTimeout(() => { loader.style.display = 'none'; }, 420);
-      booted = true;
-      document.querySelectorAll('#hero [data-split]').forEach((el) => revealChars(el));
-    }
-    count.textContent = String(n);
-  }, 30);
+  if (loader) loader.style.display = 'none';
+  booted = true;
+  if (animateHero) document.querySelectorAll('#hero [data-split]').forEach((el) => revealChars(el));
+}
+
+function bootIntro() {
+  const intro = document.getElementById('intro');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const skip = new URLSearchParams(location.search).has('nointro');
+  if (!intro || reduce || skip) {
+    if (intro) intro.remove();
+    finishBoot(!reduce);
+    return;
+  }
+
+  const loader = document.getElementById('loader');
+  if (loader) loader.style.display = 'none';
+  const video = document.getElementById('intro-video');
+  const startBtn = document.getElementById('intro-start');
+  const skipBtn = document.getElementById('intro-skip');
+  let started = false;
+  let stallTimer = 0;
+  let lastTime = 0;
+  let lastAdvance = 0;
+
+  const closeIntro = () => {
+    if (!intro || intro.classList.contains('out')) return;
+    clearInterval(stallTimer);
+    video.pause();
+    intro.classList.add('out');
+    finishBoot(false);
+    setTimeout(() => intro.remove(), 650);
+    window.removeEventListener('keydown', onKey);
+  };
+
+  const armStall = () => {
+    lastTime = video.currentTime;
+    lastAdvance = performance.now();
+    clearInterval(stallTimer);
+    stallTimer = setInterval(() => {
+      if (video.ended || intro.classList.contains('out')) return;
+      if (video.currentTime > lastTime + 0.05) {
+        lastTime = video.currentTime;
+        lastAdvance = performance.now();
+        return;
+      }
+      if (performance.now() - lastAdvance > 4000) closeIntro();
+    }, 250);
+  };
+
+  const begin = () => {
+    if (started || intro.classList.contains('out')) return;
+    started = true;
+    startBtn.hidden = true;
+    try { video.currentTime = 0; } catch (err) { /* seek before metadata is ready */ }
+    video.muted = false;
+    const pending = video.play();
+    const stuck = setTimeout(() => {
+      if (!intro.classList.contains('out') && video.paused && !video.ended) closeIntro();
+    }, 4000);
+    const startedOk = () => { clearTimeout(stuck); armStall(); };
+    if (pending && pending.then) pending.then(startedOk).catch(() => { clearTimeout(stuck); closeIntro(); });
+    else startedOk();
+  };
+
+  const onKey = (event) => {
+    if (!introBlocking()) return;
+    if (event.key === 'Tab') return;
+    event.preventDefault();
+    event.stopPropagation();
+    begin();
+  };
+
+  video.addEventListener('ended', closeIntro);
+  video.addEventListener('error', closeIntro);
+  skipBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    closeIntro();
+  });
+  intro.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('#intro-skip')) return;
+    begin();
+  });
+  window.addEventListener('keydown', onKey);
+  video.load();
 }
 
 function identityIndex() {
@@ -872,6 +948,7 @@ function bindPaging() {
     showPage(page + dir);
   };
   window.addEventListener('wheel', (e) => {
+    if (introBlocking()) { e.preventDefault(); return; }
     if (!document.getElementById('lightbox').hidden) return;
     if (lite) return;
     e.preventDefault();
@@ -879,6 +956,7 @@ function bindPaging() {
     step(e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
   document.addEventListener('keydown', (e) => {
+    if (introBlocking()) return;
     const box = document.getElementById('lightbox');
     if (!box.hidden) {
       if (e.key === 'Escape') closeLightbox();
@@ -927,7 +1005,7 @@ window.addEventListener('pointermove', (event) => {
     tilt.style.setProperty('--py', pointer.y.toFixed(3));
   }
 });
-bootLoader();
+bootIntro();
 window.addEventListener('scroll', heroScroll, { passive: true });
 heroScroll();
 requestAnimationFrame(frame);
