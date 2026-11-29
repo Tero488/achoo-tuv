@@ -351,8 +351,10 @@ body:not(.lite) .beat-copy { transform: translateY(-10vh); }
   height: 100%;
   object-fit: contain;
   background: #fff;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
 }
-#intro video { clip-path: inset(0 0.21% 0 0); }
 #intro-rub {
   position: absolute;
   inset: 0;
