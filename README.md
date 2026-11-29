@@ -29,4 +29,4 @@ npm run preview
 
 每次打开都会先播开场动画。地址后加 `?nointro=1` 可以直接进入首页，例如 `http://localhost:43210/?nointro=1`。系统开启「减少动态效果」时也会跳过。
 
-开场动画和声音均为原创。
+开场动画为原创。喷嚏声使用 CC0 素材：Freesound 463213（se2001）、156843（JGrayArt）。
