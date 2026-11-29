@@ -754,6 +754,10 @@ function finishBoot(animateHero) {
   if (animateHero) document.querySelectorAll('#hero [data-split]').forEach((el) => revealChars(el));
 }
 
+const RUB_AT = 37 / 12;
+const RESUME_AT = 50 / 12;
+const RUB_CHANGES = 6;
+
 function bootIntro() {
   const intro = document.getElementById('intro');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -769,14 +773,49 @@ function bootIntro() {
   const video = document.getElementById('intro-video');
   const startBtn = document.getElementById('intro-start');
   const skipBtn = document.getElementById('intro-skip');
+  const rub = document.getElementById('intro-rub');
+  const rubFrame = document.getElementById('intro-rub-frame');
+  const rubA = document.getElementById('intro-rub-a');
+  const rubB = document.getElementById('intro-rub-b');
+  const hint = document.getElementById('intro-rub-hint');
+  const dots = [...rub.querySelectorAll('i')];
   let started = false;
   let stallTimer = 0;
   let lastTime = 0;
   let lastAdvance = 0;
+  let phase = 'idle';
+  let rubDone = false;
+  let rubChanges = 0;
+  let rubDir = 0;
+  let rubAnchor = null;
+  let idleX = null;
+  let nudgeTimer = 0;
+  let advanceTimer = 0;
+  let audioCtx = null;
+  let audioReady = null;
+  let squeakBuffers = [];
+  let bedBuffer = null;
+  let bedSource = null;
+
+  const clearIdle = () => {
+    clearTimeout(nudgeTimer);
+    clearTimeout(advanceTimer);
+    hint.classList.remove('nudge');
+  };
+
+  const stopBed = () => {
+    if (!bedSource) return;
+    try { bedSource.stop(); } catch (err) { /* already stopped */ }
+    bedSource = null;
+  };
 
   const closeIntro = () => {
     if (!intro || intro.classList.contains('out')) return;
+    phase = 'done';
     clearInterval(stallTimer);
+    clearIdle();
+    stopBed();
+    window.removeEventListener('pointermove', onRubPointer);
     video.pause();
     intro.classList.add('out');
     finishBoot(false);
@@ -789,7 +828,7 @@ function bootIntro() {
     lastAdvance = performance.now();
     clearInterval(stallTimer);
     stallTimer = setInterval(() => {
-      if (video.ended || intro.classList.contains('out')) return;
+      if (phase === 'rub' || video.ended || intro.classList.contains('out')) return;
       if (video.currentTime > lastTime + 0.05) {
         lastTime = video.currentTime;
         lastAdvance = performance.now();
@@ -799,17 +838,171 @@ function bootIntro() {
     }, 250);
   };
 
+  const ensureAudio = () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  };
+
+  const prepareAudio = () => {
+    const ctx = ensureAudio();
+    if (!ctx || audioReady) return audioReady;
+    const urls = [...Array(6)].map((_, i) => `${BASE}assets/video/squeak-${i}.wav`).concat(`${BASE}assets/video/rub-bed.wav`);
+    audioReady = Promise.all(urls.map(async (url) => {
+      const raw = await fetch(url).then((res) => res.arrayBuffer());
+      return ctx.decodeAudioData(raw);
+    })).then((buffers) => {
+      squeakBuffers = buffers.slice(0, 6);
+      bedBuffer = buffers[6];
+    }).catch(() => {});
+    return audioReady;
+  };
+
+  const playSqueak = (index) => {
+    const ctx = ensureAudio();
+    const buffer = squeakBuffers[Math.min(index, squeakBuffers.length - 1)];
+    if (!ctx || !buffer) return;
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = buffer;
+    gain.gain.value = 0.7;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+  };
+
+  const startBed = () => {
+    const ctx = ensureAudio();
+    if (!ctx || !bedBuffer || bedSource) return;
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = bedBuffer;
+    source.loop = true;
+    gain.gain.value = 0.18;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+    bedSource = source;
+  };
+
+  const showPose = (dir) => {
+    const right = dir > 0;
+    rubA.classList.toggle('on', !right);
+    rubB.classList.toggle('on', right);
+  };
+
+  const paintDots = () => {
+    const cycles = Math.floor(rubChanges / 2);
+    dots.forEach((dot, i) => dot.classList.toggle('on', i < cycles));
+    rub.dataset.changes = String(rubChanges);
+    rub.dataset.cycles = String(cycles);
+  };
+
+  const armIdle = () => {
+    clearIdle();
+    nudgeTimer = setTimeout(() => {
+      if (phase === 'rub') hint.classList.add('nudge');
+    }, 8000);
+    advanceTimer = setTimeout(() => {
+      if (phase === 'rub') resumeAfterRub();
+    }, 20000);
+  };
+
+  const resumeAfterRub = () => {
+    if (phase !== 'rub') return;
+    phase = 'resume';
+    rubDone = true;
+    clearIdle();
+    stopBed();
+    window.removeEventListener('pointermove', onRubPointer);
+    paintDots();
+    const go = () => {
+      if (phase !== 'resume') return;
+      phase = 'play';
+      rub.hidden = true;
+      const pending = video.play();
+      if (pending && pending.catch) pending.catch(() => closeIntro());
+      armStall();
+    };
+    video.addEventListener('seeked', go, { once: true });
+    const failsafe = setTimeout(go, 700);
+    video.addEventListener('seeked', () => clearTimeout(failsafe), { once: true });
+    try { video.currentTime = RESUME_AT; } catch (err) { clearTimeout(failsafe); go(); }
+  };
+
+  const enterRub = () => {
+    if (phase !== 'play' || rubDone) return;
+    phase = 'rub';
+    clearInterval(stallTimer);
+    video.pause();
+    showPose(0);
+    rubFrame.style.transform = 'translateX(0px)';
+    rub.hidden = false;
+    paintDots();
+    armIdle();
+    const ready = prepareAudio();
+    if (ready && ready.then) ready.then(() => { if (phase === 'rub') startBed(); });
+    else startBed();
+    window.addEventListener('pointermove', onRubPointer);
+  };
+
+  const onRubPointer = (event) => {
+    if (phase !== 'rub') return;
+    if (event.target.closest && event.target.closest('#intro-skip')) return;
+    const x = event.clientX;
+    const shift = Math.max(-7, Math.min(7, (x / intro.clientWidth - 0.5) * 14));
+    rubFrame.style.transform = `translateX(${shift.toFixed(2)}px)`;
+    if (idleX == null || Math.abs(x - idleX) > 12) {
+      idleX = x;
+      armIdle();
+    }
+    if (rubAnchor == null) {
+      rubAnchor = x;
+      return;
+    }
+    const dx = x - rubAnchor;
+    const limit = Math.max(40, intro.clientWidth * 0.04);
+    let next = 0;
+    if (dx >= limit) next = 1;
+    else if (dx <= -limit) next = -1;
+    else return;
+    if (next === rubDir) {
+      rubAnchor = x;
+      return;
+    }
+    rubDir = next;
+    rubAnchor = x;
+    rubChanges += 1;
+    showPose(next);
+    playSqueak(rubChanges - 1);
+    paintDots();
+    armIdle();
+    if (rubChanges >= RUB_CHANGES) resumeAfterRub();
+  };
+
+  const watchPlay = () => {
+    if (phase !== 'play' || rubDone || intro.classList.contains('out')) return;
+    if (video.currentTime >= RUB_AT) enterRub();
+    else requestAnimationFrame(watchPlay);
+  };
+
   const begin = () => {
     if (started || intro.classList.contains('out')) return;
     started = true;
     startBtn.hidden = true;
+    prepareAudio();
     try { video.currentTime = 0; } catch (err) { /* seek before metadata is ready */ }
     video.muted = false;
     const pending = video.play();
     const stuck = setTimeout(() => {
-      if (!intro.classList.contains('out') && video.paused && !video.ended) closeIntro();
+      if (!intro.classList.contains('out') && phase !== 'rub' && video.paused && !video.ended) closeIntro();
     }, 4000);
-    const startedOk = () => { clearTimeout(stuck); armStall(); };
+    const startedOk = () => {
+      clearTimeout(stuck);
+      phase = 'play';
+      armStall();
+      watchPlay();
+    };
     if (pending && pending.then) pending.then(startedOk).catch(() => { clearTimeout(stuck); closeIntro(); });
     else startedOk();
   };
@@ -824,15 +1017,23 @@ function bootIntro() {
 
   video.addEventListener('ended', closeIntro);
   video.addEventListener('error', closeIntro);
+  video.addEventListener('timeupdate', () => {
+    if (phase === 'play' && !rubDone && video.currentTime >= RUB_AT) enterRub();
+  });
   skipBtn.addEventListener('click', (event) => {
     event.stopPropagation();
     closeIntro();
   });
   intro.addEventListener('pointerdown', (event) => {
     if (event.target.closest('#intro-skip')) return;
+    if (phase === 'rub') {
+      rubAnchor = event.clientX;
+      return;
+    }
     begin();
   });
   window.addEventListener('keydown', onKey);
+  [rubA, rubB].forEach((img) => { if (!img.complete) img.loading = 'eager'; });
   video.load();
 }
 

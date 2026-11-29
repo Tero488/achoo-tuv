@@ -7,6 +7,8 @@
   <meta name="description" content="啊湫个人演讲网站">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" as="image" href="./assets/video/intro-poster.jpg">
+  <link rel="preload" as="image" href="./assets/video/rub-a.webp">
+  <link rel="preload" as="image" href="./assets/video/rub-b.webp">
   <link rel="preload" as="image" href="./assets/photos/avatar-anime.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +22,14 @@
 
   <div id="intro">
     <video id="intro-video" src="./assets/video/intro.mp4" poster="./assets/video/intro-poster.jpg" preload="auto" playsinline disablepictureinpicture></video>
+    <div id="intro-rub" hidden>
+      <div id="intro-rub-frame">
+        <img class="on" id="intro-rub-a" alt="" src="./assets/video/rub-a.webp" draggable="false">
+        <img id="intro-rub-b" alt="" src="./assets/video/rub-b.webp" draggable="false">
+      </div>
+      <p id="intro-rub-hint">← 左右滑动，帮他揉揉鼻子 →</p>
+      <div id="intro-rub-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
     <button type="button" id="intro-start">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 9.5v5h3.2L12 18.2V5.8L7.2 9.5H4z"/>
