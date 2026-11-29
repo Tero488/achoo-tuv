@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>啊湫 TuV — WaytoAGI AI 切磋大会 2026</title>
+  <meta name="description" content="啊湫个人演讲网站">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preload" as="image" href="./assets/video/intro-poster.jpg">
+  <link rel="preload" as="image" href="./assets/photos/avatar-anime.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="loader" aria-hidden="true">
+    <div class="loader-mark">湫</div>
+    <div class="loader-count">0</div>
+  </div>
+
+  <div id="intro">
+    <video id="intro-video" src="./assets/video/intro.mp4" poster="./assets/video/intro-poster.jpg" preload="auto" playsinline disablepictureinpicture></video>
+    <button type="button" id="intro-start">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9.5v5h3.2L12 18.2V5.8L7.2 9.5H4z"/>
+        <path d="M15.2 9.2a4.2 4.2 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M17.4 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span>点击开始</span>
+    </button>
+    <button type="button" id="intro-skip">跳过</button>
+  </div>
+
+  <div id="backdrop" class="light"></div>
+  <div class="cursor" id="cursor"></div>
+  <div class="stage" id="fly"></div>
+
+  <header class="nav">
+    <a class="brand" href="#hero">
+      <span class="brand-mark">湫</span>
+      <span class="brand-name">啊湫 TuV</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#hero">开场</a>
+      <a href="#identities">身份</a>
+      <a href="#community">阅见</a>
+      <a href="#opc">OPC</a>
+      <a class="pill" href="#close">加我微信</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="hero">
+      <div class="hero-sticky">
+        <h1 class="hero-left">
+          <span class="line" data-split>啊湫</span>
+        </h1>
+        <p class="hero-tags">#AI颜值控　#大学生创业者　#不懂代码的程序猿</p>
+        <div class="stage" id="hero-stage"></div>
+        <div class="fallback hero-fallback" id="hero-fallback"></div>
+      </div>
+    </section>
+
+    <section id="identities">
+      <div class="ident-sticky">
+        <div class="stage" id="ident-stage"></div>
+        <div class="side-portrait">
+          <img src="./assets/photos/avatar-anime.jpg" alt="啊湫" width="1024" height="819" decoding="async" fetchpriority="high">
+        </div>
+        <aside class="side-poster" aria-label="阅方咖啡">
+          <div class="side-tilt">
+            <img src="./assets/photos/yuefang-poster-v3.jpg" alt="阅方咖啡" width="768" height="1024" decoding="async">
+          </div>
+        </aside>
+        <p class="side-ghost" data-for="student" aria-hidden="true">2026</p>
+        <p class="side-ghost" data-for="founder" aria-hidden="true">阅方</p>
+        <div class="ident-copy">
+          <article class="ident-panel show" data-i="0">
+            <h2>应届毕业<br>大学生</h2>
+            <p>2026 年毕业于湖南涉外经济学院，环境 / 园林景观设计专业。</p>
+            <a class="pill-link" href="#community">去阅见</a>
+          </article>
+          <article class="ident-panel" data-i="1">
+            <h2>创业者</h2>
+            <p>23 岁，在长沙创业，运营阅方咖啡。</p>
+            <a class="pill-link" href="#community">去阅见</a>
+          </article>
+          <article class="ident-panel" data-i="2">
+            <h2>AI 深度<br>使用者</h2>
+            <p>AI 电影级网页交互设计、AI Agent / Vibe Coding 玩家、飞书多维表格重度用户。日常工作伙伴主要是一群 AI 队友：文档、出图、小红书内容和运营、编程各有专门的 AI bot。</p>
+            <a class="pill-link" href="#community">去阅见</a>
+          </article>
+          <article class="ident-panel" data-i="3">
+            <h2>人才会客厅<br>主理人</h2>
+            <p>长沙人才会客厅（湖南国际商务中心），阅方运营团队运营主理人。</p>
+            <a class="pill-link" href="#opc">明年的社区</a>
+          </article>
+        </div>
+        <div class="fallback ident-fallback" id="ident-fallback"></div>
+      </div>
+    </section>
+
+    <section id="beat">
+      <div class="beat-copy">
+        <h2>20+ 场</h2>
+        <p>一起玩</p>
+      </div>
+    </section>
+
+    <section id="community">
+      <div class="community-grid">
+        <div class="menu-col">
+          <p class="menu-kicker">阅见社群</p>
+          <p class="menu-note">一个把吃喝玩乐带进来的青年兴趣社群</p>
+          <ol class="menu" id="menu"></ol>
+        </div>
+        <div class="stage" id="community-stage"></div>
+        <div class="fallback event-fallback" id="event-fallback"></div>
+      </div>
+    </section>
+
+    <section id="opc">
+      <div class="stage" id="opc-stage"></div>
+      <div class="opc-copy">
+        <h2>2027<br>阅见OPC社区</h2>
+        <p>基于人才会客厅，和阅见社群结合。不只是工作，也把吃喝玩乐带进去。现在先把社群做起来，社区明年落地。</p>
+        <a class="pill-link" href="#close">一起参与</a>
+      </div>
+      <div class="fallback opc-fallback" id="opc-fallback"></div>
+    </section>
+
+    <section id="close">
+      <div class="close-center">
+        <h2 class="close-type" id="close-title">一起玩点真的</h2>
+        <p class="close-sub">见天地、见众生、见自己</p>
+        <div class="qr-block">
+          <div class="qr-row">
+          <figure class="qr-tile personal">
+            <img src="./qr-wechat.png" alt="加我微信">
+            <figcaption>加我微信</figcaption>
+          </figure>
+          <figure class="qr-tile group">
+            <img src="./qr-group.png" alt="加入社群">
+            <figcaption>加入社群</figcaption>
+          </figure>
+        </div>
+        <a class="mail" href="mailto:tan490050@gmail.com">tan490050@gmail.com</a>
+        </div>
+      </div>
+      <div class="stage" id="close-stage"></div>
+      <div class="fallback close-fallback" id="close-fallback"></div>
+    </section>
+  </main>
+
+  <div id="lightbox" hidden>
+    <button class="lightbox-close" type="button" aria-label="关闭">×</button>
+    <img alt="">
+    <video controls playsinline></video>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

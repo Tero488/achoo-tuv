@@ -1,0 +1,27 @@
+{
+  "name": "tmp-98320b7adc0ca208",
+  "version": "1.0.0",
+  "description": "This repo was created by a Cursor cloud agent.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host --port 43210",
+    "build": "vite build",
+    "preview": "vite preview --host --port 43210"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://origin.cursor.com/git/tan490050/tmp-98320b7adc0ca208.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "sharp": "^0.35.5",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "three": "^0.187.0"
+  }
+}
